@@ -1,0 +1,60 @@
+.pg-contact .ct{display:grid;grid-template-columns:repeat(12,1fr);border-bottom:var(--line)}
+.pg-contact .ct .side{grid-column:span 5;border-right:var(--line);padding:34px 26px;display:flex;flex-direction:column;gap:24px}
+.pg-contact .ct .side h2{margin:0;font-family:var(--display);font-size:clamp(30px,3vw,46px);line-height:1}
+.pg-contact .ct .side > p{margin:0;font-size:18px;line-height:1.55;max-width:40ch}
+.pg-contact .ct .side .ringrow{display:flex;align-items:center;gap:22px}
+.pg-contact .ct .side .ringrow p{margin:0;font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;line-height:1.5;max-width:22ch}
+.pg-contact .ct form.anketa{grid-column:span 7;background:var(--paper2)}
+.pg-contact .radios{display:flex;flex-wrap:wrap;gap:10px}
+.pg-contact .radios label{position:relative;cursor:pointer}
+.pg-contact .radios input{position:absolute;opacity:0;width:1px;height:1px}
+.pg-contact .radios span{display:inline-block;border:var(--line);padding:9px 14px;font-family:var(--mono);font-size:13px;font-weight:700;background:var(--paper);transition:background .2s, transform .25s cubic-bezier(.3,1.6,.5,1)}
+.pg-contact .radios input:checked + span{background:var(--lime);color:var(--on-accent);transform:rotate(-2deg) scale(1.04)}
+.pg-contact .radios input:focus-visible + span{outline:3px solid var(--focus);outline-offset:3px}
+@media (max-width:700px){.pg-contact .radios label{display:inline-flex;align-items:center;min-height:44px}}
+.pg-contact .two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.pg-contact .done .meme{display:block;margin:18px auto 4px;max-width:220px;rotate:3deg}
+.pg-contact .done .meme figcaption{font-size:12px}
+.pg-contact .errmeme{position:relative;z-index:2;max-width:150px!important;rotate:8deg;display:none;margin:12px 6px 12px auto}
+.pg-contact .errmeme.on{display:inline-block}
+.pg-contact .errmeme figcaption{font-size:11px}
+
+.pg-contact .next{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:var(--line)}
+.pg-contact .next .s{padding:28px 26px 32px;border-right:var(--line);display:flex;flex-direction:column;gap:10px}
+.pg-contact .next .s:last-child{border-right:0}
+.pg-contact .next .s .n{font-family:var(--display);font-size:clamp(46px,4.4vw,72px);line-height:.85}
+.pg-contact .next .s:nth-child(2){background:var(--lime)}
+.pg-contact .next .s h3{margin:0;font-family:var(--display);font-size:clamp(20px,1.7vw,26px)}
+.pg-contact .next .s p{margin:0;font-family:var(--serif);font-size:17px;line-height:1.55;max-width:36ch}
+
+.pg-contact .faq{border-bottom:var(--line);display:grid;grid-template-columns:repeat(12,1fr)}
+.pg-contact .faq .list{grid-column:3 / span 10;border-left:var(--line)}
+.pg-contact .faq .aside{grid-column:span 2;padding:26px;font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;line-height:1.5}
+.pg-contact .faq details{border-bottom:var(--line)}
+.pg-contact .faq details:last-child{border-bottom:0}
+.pg-contact .faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:56px 1fr 52px;align-items:center;gap:14px;padding:20px 26px;font-family:var(--display);font-size:clamp(19px,1.6vw,25px);line-height:1.15}
+.pg-contact .faq summary::-webkit-details-marker{display:none}
+.pg-contact .faq summary .q{font-family:var(--mono);font-size:13px}
+.pg-contact .faq summary .pl{width:40px;height:40px;border:var(--line);border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:22px;transition:transform .35s cubic-bezier(.3,1.6,.5,1), background .2s}
+.pg-contact .faq details[open] summary .pl{transform:rotate(45deg);background:var(--orange);color:var(--on-accent)}
+.pg-contact .faq summary:hover .pl{background:var(--lime);color:var(--on-accent)}
+.pg-contact .faq details[open] summary{background:var(--paper2)}
+.pg-contact .faq .a{padding:0 26px 24px calc(26px + 56px + 14px);background:var(--paper2)}
+.pg-contact .faq .a p{margin:0;font-family:var(--serif);font-size:18px;line-height:1.6;max-width:62ch}
+.pg-contact .faq .a p + p{margin-top:12px}
+.pg-contact .faq summary:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+
+@media (max-width:900px){
+  .pg-contact .ct .side,.pg-contact .ct form.anketa{grid-column:1/-1;border-right:0}
+  .pg-contact .ct .side{border-bottom:var(--line);padding:28px 18px}
+  .pg-contact .two{grid-template-columns:1fr}
+  .pg-contact .errmeme{max-width:120px!important}
+  .pg-contact .next{grid-template-columns:1fr}
+  .pg-contact .next .s{border-right:0;border-bottom:var(--line);padding:24px 18px}
+  .pg-contact .next .s:last-child{border-bottom:0}
+  .pg-contact .faq .aside{display:none}
+  .pg-contact .faq .list{grid-column:1/-1;border-left:0}
+  .pg-contact .faq summary{grid-template-columns:34px 1fr 40px;padding:18px}
+  .pg-contact .faq .a{padding:0 18px 20px 18px}
+}
+.pg-contact .next .s:nth-child(2){--paper:var(--day-paper);--paper2:var(--day-paper2);--ink:var(--day-ink);--grey:var(--day-grey);--focus:var(--day-focus);--ink-rgb:0 0 0;color:var(--ink)}

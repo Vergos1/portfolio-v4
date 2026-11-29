@@ -1,0 +1,1164 @@
+{
+  "common": {
+    "locale": "en-GB",
+    "clock": "Vinnytsia",
+    "copied": "Copied",
+    "catsBack": "The cats are back. Seriousness is on a break.",
+    "catsSerious": "Serious mode on. The cats are waiting outside.",
+    "copyOk": "Copied. Stylish.",
+    "copyFail": "Couldn’t copy. The text is selected: Ctrl+C, the cat believes in you.",
+    "eggToast": "Cat shower. Grab and throw, Esc tidies up.",
+    "eggReduce": "You found the easter egg. Reduced motion is on, so here’s just one cat.",
+    "offline": "The internet left. The corgi pretends it was the plan.",
+    "online": "The internet is back. The corgi says it never left.",
+    "loading": "Loading… the cat is hurrying the server",
+    "logoCalm": "Relax. You’re already home.",
+    "logo": "YANCHUK",
+    "logoZ": "DEV",
+    "free": "Open for projects",
+    "langLabel": "Site language",
+    "navLabel": "Site sections",
+    "menu": "Menu",
+    "themeLabel": "Site theme",
+    "themeDay": "Day",
+    "themeNight": "Night",
+    "navHome": "Home",
+    "navWorks": "Work",
+    "navAbout": "About",
+    "navLab": "Lab",
+    "navCv": "CV",
+    "navContact": "Brief",
+    "navPrivacy": "Privacy",
+    "nav404": "Broken page",
+    "memesOn": "Cats: on",
+    "memesOff": "Cats: off",
+    "memesName": "Cats",
+    "memesLabel": "Show meme cats on the site",
+    "fname": "YANCHUK",
+    "fnameLabel": "Yanchuk",
+    "up": "Back to top",
+    "footA": "© 2026 Ihor Yanchuk, Vinnytsia.",
+    "footNav": "Pages",
+    "footContact": "Contact",
+    "footB": "Photos in the project covers: Rob Ellis, mpardo.photo, Joost J. Bakker, Zoltan Kluger, User:Mattes, Heather McCall, Carol M. Highsmith, Daniel Ruswick, Alorin, Kim Sanso, MarkSweep, Banalities and other Wikimedia Commons authors (CC0, CC BY, public domain), full list on the privacy page. Fonts: Fixel by MacPaw, Dela Gothic One, Source Serif 4, JetBrains Mono (SIL OFL 1.1).",
+    "speedLead": "This site:",
+    "speedValue": "Lighthouse {score} / LCP {lcp} s",
+    "speedSource": "{source, select, psi {PageSpeed Insights, mobile} other {local Lighthouse, mobile}}, {date}",
+    "speedNewTab": "(opens in a new tab)",
+    "copy": "Copy",
+    "profile": "profile",
+    "errName": "Add your name, at least two letters, so I know what to call you",
+    "errMail": "Needs an address like name@company.com",
+    "errMsg": "Describe the task in a couple of sentences, 20 characters or more",
+    "stamp": "RECEIVED",
+    "stampS": "Vinnytsia / November 2026",
+    "phrases": [
+      "TypeScript",
+      "LCP under 2.5 s",
+      "Next.js",
+      "GSAP",
+      "Vinnytsia",
+      "on time",
+      "React",
+      "Three.js",
+      "contract or Upwork",
+      "Friday demos"
+    ],
+    "types": {
+      "shop": "Shop",
+      "cabinet": "Dashboard",
+      "site": "Website",
+      "motion": "Motion",
+      "bot": "Bot"
+    },
+    "next": "Next project",
+    "back": "All work",
+    "person": {
+      "name": "Ihor Yanchuk",
+      "jobTitle": "Software Engineer",
+      "city": "Vinnytsia"
+    },
+    "close": "Close",
+    "skip": "Skip to content",
+    "nav404Href": "/oops"
+  },
+  "press": {
+    "built": "BUILT IN",
+    "unit": "S",
+    "misprint": "MISPRINT",
+    "printing": "printing…",
+    "still": "STILL PRINTING",
+    "loading": "Loading: {label}",
+    "loadingPage": "Loading the page",
+    "labels": {
+      "home": "Home",
+      "works": "Work",
+      "about": "About",
+      "contact": "Brief",
+      "lab": "Laboratory",
+      "cv": "Ihor Yanchuk",
+      "privacy": "Privacy",
+      "notFound": "Broken page"
+    },
+    "folios": {
+      "lab": "LAB"
+    }
+  },
+  "form": {
+    "fTitle": "Client brief",
+    "fNo": "Form №01",
+    "fName": "Your name",
+    "fMail": "Email for the reply",
+    "fMailPh": "name@company.com",
+    "fNeed": "What you need (pick any)",
+    "c1": "Website or shop",
+    "c2": "Dashboard or CRM",
+    "c3": "Animation & 3D",
+    "c4": "Telegram bot",
+    "fMsg": "A few sentences about the task and timing",
+    "fProto": "The brief goes straight to my Telegram; the site doesn’t keep it.",
+    "fSend": "Send the brief",
+    "fDone": "Brief received. I’ll reply by email within a working day.",
+    "close": "Close",
+    "okAlt": "A kitten holding out a rose",
+    "okCap": "Thanks for reading all the way to the button. This is for you.",
+    "errCap": "Don’t panic, it’s just a few red fields.",
+    "errAlt": "A cat covering its nose with a paw",
+    "errCap3": "Me when the form fails for the third time.",
+    "errAlt3": "A cat yelling at a laptop",
+    "errCap5": "The form is on fire, but the cat believes in you. Left to fix: {fields}.",
+    "errAlt5": "A kitten giving a thumbs up in front of a fire",
+    "errName": "Add your name, at least two letters, so I know what to call you",
+    "errMail": "Needs an address like name@company.com",
+    "errMsg": "Describe the task in a couple of sentences, 20 characters or more",
+    "stamp": "RECEIVED",
+    "stampS": "Vinnytsia / November 2026",
+    "errF_name": "your name",
+    "errF_email": "email (name@mail.com)",
+    "errF_msg": "a couple of sentences about the task (20+ characters)",
+    "fSending": "Sending…",
+    "errSend": "The brief didn’t get through: something broke on my side. Try again in a minute or email me.",
+    "errNetCap": "The server fell over. The cat is picking it up.",
+    "errSummary": "{n, plural, one {Check one field: {fields}.} other {Check # fields: {fields}.}}",
+    "fLeft": "{n, plural, one {# character left} other {# characters left}}",
+    "powLabel": "I’m not a robot",
+    "powVerifying": "Checking…",
+    "powVerified": "Human, confirmed",
+    "powError": "The check failed. Click to try again.",
+    "powExpired": "The check expired. Click again.",
+    "powRequired": "Check first",
+    "powWait": "Checking… please wait.",
+    "powNote": "Spam check: your browser solves a small ALTCHA puzzle. No cookies, no tracking."
+  },
+  "home": {
+    "title": "Ihor Yanchuk — frontend developer in Vinnytsia, Next.js & Shopify",
+    "desc": "I build websites, Shopify stores and dashboards with React and Next.js that load in under 2.5 s on a 4G phone. Based in Vinnytsia, contract or Upwork.",
+    "m1": "Shipping since 2023",
+    "m2": "Vinnytsia, working remotely",
+    "m3": "Direct contract or Upwork",
+    "m4": "Open for projects",
+    "h1a": "I build sites that",
+    "h1b": "DON’T LAG",
+    "h1Label": "I build sites that don’t lag. Ihor Yanchuk, software engineer from Vinnytsia",
+    "heroP": "I’m Ihor, a frontend-focused software engineer from Vinnytsia. Shops, dashboards, websites and Telegram bots: I take a design and build a product that loads in under 2.5 s even on a 4G phone.",
+    "heroHint": "Stickers can be dragged. Click any empty spot to slap on your own.",
+    "capHero": "Tesma, clothing shop, 2025",
+    "ringLabel": "Brief: open for projects now, send a brief",
+    "ring": "open for projects now / send a brief / ",
+    "ringBtn": "BRIEF",
+    "stCity": "VINNYTSIA",
+    "stReply": "REPLY IN A DAY",
+    "abA": "About",
+    "abB": "ME",
+    "abLead": "Over 3.5 years in teams, freelance now, and one product I took from 60 to 95 in Lighthouse.",
+    "capAb1": "Polaris, a carrier CRM",
+    "capAb2": "Zerno, a coffee subscription",
+    "ab1": "From 2022 I built my own projects, and went commercial in 2023 at a Vinnytsia web studio: landing pages, a company website redesign, a large forum and a crypto exchange.",
+    "ab2": "Then came streaming for smart TVs and a SaaS for pet owners. That is where I learned the main thing: people don’t remember the animation, they remember how fast the page opened. That SaaS had key pages at about 60 in Lighthouse; after SSR, code splitting and virtualization they reached <mark>about 95</mark>. Since then I measure first and decorate second.",
+    "ab3": "These days I freelance: Shopify stores, Telegram bots that automate leads, and my own projects. In my last team I mentored a junior developer and wrote the onboarding docs. If a job needs a big team, I’ll say so on the first call.",
+    "aboutMore": "More about me",
+    "n1": "{n, plural, one {project} other {projects}} in the portfolio: sites, shops and dashboards",
+    "n2b": "1.2 s",
+    "n2": "Orthogon’s first screen on a 4G phone; the old site took 4.8",
+    "n3b": "3.5+ years",
+    "n3": "in commercial development",
+    "stA": "What I",
+    "stB": "CUT WITH",
+    "stLead": "Labels with the tools I work with. The number shows years in production.",
+    "stList": "Technologies and years of use",
+    "y1": "1y",
+    "y2": "2y",
+    "y3": "3y",
+    "y4": "4y",
+    "fast": "Loads in under 2.5 s",
+    "grab": "Grab and throw",
+    "stP": "Day to day it’s React, Next.js and TypeScript; shops go on Shopify Hydrogen. Data comes through TanStack Query, state lives in Redux Toolkit or Zustand. GSAP and Three.js come out when a project really needs motion or 3D. Backend is NestJS and PostgreSQL.",
+    "legLabel": "Label colours",
+    "leg1": "every day",
+    "leg2": "per project",
+    "leg3": "checks before handover",
+    "wkA": "Nine",
+    "wkB": "PROJECTS",
+    "wkLead": "Scroll down and the pages turn by themselves. Click a page to open the case.",
+    "allWorks": "All work, with a filter",
+    "p9": "Will the tenth be yours?",
+    "p9t": "Nine projects since 2022. Open for projects.",
+    "fillForm": "Fill in the brief",
+    "end": "End of the projects section.",
+    "endT": "Detailed breakdowns with screens, numbers and client quotes live on the case pages.",
+    "endLink": "See them all",
+    "exA": "Where I",
+    "exB": "WORKED",
+    "exLead": "Four places in 3.5 years, freelance now. Each taught me something, one taught me to measure speed.",
+    "e1": "Freelance",
+    "e1s": "Fullstack, remote",
+    "e1t": "Shopify stores, Telegram bots that automate leads, and my own projects.",
+    "e1y": "here<br>now",
+    "e2": "EuroAFF",
+    "e2s": "Software Engineer, SaaS, remote",
+    "e2t": "Two products for pet owners. Key pages from ~60 to ~95 in Lighthouse, an in-house chat instead of TalkJS.",
+    "e2y": "11<br>mo",
+    "e3": "Foxycode.tech",
+    "e3s": "Frontend, Vinnytsia",
+    "e3t": "A streaming platform for web, mobile and smart TVs: the player, live streams, subscriptions.",
+    "e3y": "9<br>mo",
+    "e4": "Devavenua",
+    "e4s": "Frontend, Vinnytsia",
+    "e4t": "Landing pages, a large forum and a crypto exchange. Moved the code from JavaScript to TypeScript.",
+    "e4y": "15<br>mo",
+    "hwA": "How I",
+    "hwB": "WORK",
+    "hwLead": "Four steps. After each one you see the result and decide whether we go on.",
+    "s1": "Call and estimate",
+    "s1t": "An hour’s talk, then a plan and a fixed estimate the next day.",
+    "s2": "Prototype",
+    "s2t": "Key screens and animations you can actually touch.",
+    "s3": "Development",
+    "s3t": "A working build on a staging server every Friday.",
+    "s4": "Launch",
+    "s4t": "Tests on an old phone, a move to your domain, a month of support.",
+    "hoA": "What I",
+    "hoB": "HAND OVER",
+    "hoLead": "What you hold on handover day. Without it I don’t consider a project closed.",
+    "g1m": "on handover day",
+    "g1": "Source code",
+    "g1t": "All the code in your GitHub or GitLab repo, with full commit history.",
+    "g1s": "of the code is yours",
+    "g2m": "before and after",
+    "g2": "Speed report",
+    "g2t": "Lighthouse and WebPageTest on a $100 phone over 4G: before and after, with the testing method.",
+    "g2b": "1.2 s",
+    "g2s": "Orthogon’s first screen",
+    "g3m": "on handover day",
+    "g3": "Access and a guide",
+    "g3t": "The domain, hosting, repository and admin are in your name. A short guide: where everything is and what to do if something breaks.",
+    "g3b": "0",
+    "g3s": "dependence on me",
+    "g4m": "warranty",
+    "g4": "A month of fixes",
+    "g4t": "Anything broken or not working as agreed gets fixed for free within 30 days.",
+    "g4b": "30 days",
+    "g4s": "fixes on me",
+    "g5m": "for search",
+    "g5": "SEO markup",
+    "g5t": "Semantic headings, Open Graph, schema.org, a sitemap and hreflang for every language version.",
+    "g5b": "2 languages",
+    "g5s": "UA + EN from day one",
+    "goNote": "The numbers in these cells come from the cases in this portfolio, not from thin air.",
+    "goHint": "Hover a cell: it fills from the cursor.",
+    "prB": "PRICE TAGS",
+    "prLead": "Starting prices. The exact estimate is fixed in writing after a call and doesn’t grow along the way.",
+    "t1m": "2–3 weeks",
+    "t1": "Landing page",
+    "t1t": "One page for ads or a launch: animation, form, analytics.",
+    "t1p": "from $1,500",
+    "t2m": "5–8 weeks",
+    "t2": "Website or shop",
+    "t2t": "Catalogue, cart, payments, Nova Poshta, CMS, two languages.",
+    "t2p": "from $4,000",
+    "t3m": "from 2 months",
+    "t3": "Dashboard or CRM",
+    "t3t": "Roles, API, reports, tests. Things people use every day.",
+    "t3p": "from $7,000",
+    "t4m": "from 2 weeks",
+    "t4": "Animation & 3D",
+    "t4t": "Scroll stories, models and shaders for your existing site.",
+    "t4p": "from $1,200",
+    "t5m": "2–4 weeks",
+    "t5": "Telegram bot",
+    "t5t": "Booking, reminders, payments, an admin for the team.",
+    "t5p": "from $1,800",
+    "terms": "I work under a contract, via Upwork or directly. Payment in parts: 30% upfront, the rest after each stage. A speed audit of an existing site: $450, 5 days.",
+    "termsHint": "The tags swing when you scroll.",
+    "ctB": "WRITE",
+    "ctP": "A one-minute brief. I reply within a working day, in Ukrainian or English.",
+    "fullForm": "Detailed brief and answers to common questions"
+  },
+  "works": {
+    "title": "Portfolio: websites, Shopify stores, CRM — Ihor Yanchuk",
+    "desc": "Nine projects by Ihor Yanchuk, a frontend developer in Vinnytsia: Shopify stores, dashboards and CRM, a site with 3D, motion and a Telegram bot.",
+    "hA": "Nine",
+    "hB": "PROJECTS",
+    "lead": "Shops, dashboards, a bureau website, a scroll-story promo and one Telegram bot. Each comes with the number it was all about.",
+    "cntL": "projects shown",
+    "fLabel": "Filter by type",
+    "wallLabel": "Projects",
+    "fAll": "All",
+    "fshop": "Shops",
+    "fcabinet": "Dashboards",
+    "fsite": "Websites",
+    "fmotion": "Motion",
+    "fbot": "Bots",
+    "peek": "Open the case",
+    "ndaMark": "NDA version",
+    "ctaA": "Will the tenth be",
+    "ctaB": "YOURS?",
+    "ctaP": "Open for projects. Tell me what hurts and I’ll tell you whether I can help and what it will cost.",
+    "ctaSide": "If your project is under NDA, that’s fine: the bot above shows how such work gets into a portfolio without leaking anything.",
+    "ctaBtn": "Fill in the brief",
+    "ctaCv": "CV for hiring"
+  },
+  "case": {
+    "title": "Case — Ihor Yanchuk",
+    "desc": "A case from the portfolio of Ihor Yanchuk, a software engineer from Vinnytsia.",
+    "lClient": "Client",
+    "lType": "Type",
+    "lYear": "Year",
+    "lRole": "My part",
+    "lTerm": "Timeline",
+    "lStack": "Stack",
+    "tA": "What",
+    "tB": "HURT",
+    "tLead": "What they came with and why the old setup didn’t work.",
+    "shortH": "In short",
+    "dA": "What I",
+    "dB": "DID",
+    "dLead": "Point by point, no “implemented an innovative solution”.",
+    "rA": "What",
+    "rB": "CHANGED",
+    "rLead": "The numbers it was all about. Measured before and after.",
+    "rMain": "The main one",
+    "rSecond": "And also",
+    "rTermH": "Timeline",
+    "rStackH": "Stack",
+    "rClientH": "For whom",
+    "rTools": "{n, plural, one {tool} other {tools}}",
+    "sA": "How it",
+    "sB": "LOOKS",
+    "sLead": "Screens from the working build. Press a print to see it up close.",
+    "cover": "Cover",
+    "shot": "Screen",
+    "nA": "Showing",
+    "nB": "PRIVATE",
+    "nLead": "When there’s nothing to show, or you’re not allowed to, but the project belongs in the portfolio.",
+    "nMain": "Main cover",
+    "nNda": "For the private admin",
+    "nList": [
+      "A dialogue flow instead of a screenshot: it shows the logic, not the data.",
+      "A blurred interface with an NDA stamp: you see the scale, not the customers.",
+      "Two result numbers the client allowed me to share.",
+      "The rest I show live on a call, with the client’s permission."
+    ],
+    "quoteLabel": "Testimonial",
+    "next": "Next project",
+    "nextGo": "Keep scrolling",
+    "footP": "Got a similar task? Tell me about it in the brief, I’ll reply within a working day.",
+    "footBtn": "Fill in the brief",
+    "missP": "There’s no such case. Maybe the link got cut, maybe I haven’t built that one yet. All the work is on one page.",
+    "missBtn": "All work",
+    "missH": "Case",
+    "missCut": "MISSING",
+    "film": "Video",
+    "filmAlt": "a frame from the video",
+    "filmPlay": "Play",
+    "capCover": "cover",
+    "capShot": "screen {n} of {m}",
+    "capFilm": "video",
+    "openCover": "Open the cover",
+    "openShot": "Open screen {n} of {m}",
+    "openFilm": "Play the video",
+    "openNda": "Open the “Under NDA” cover",
+    "vClose": "Close",
+    "vPrev": "Back",
+    "vNext": "Next",
+    "vOf": "of",
+    "fPlay": "Play",
+    "fPause": "Pause",
+    "fReplay": "Replay",
+    "fSeek": "Seek",
+    "fAt": "{a} of {b}",
+    "fFull": "Full screen",
+    "fMute": "Mute",
+    "fUnmute": "Unmute",
+    "fLoading": "printing…",
+    "fError": "The video didn’t load. Here’s a frame from it."
+  },
+  "about": {
+    "title": "About Ihor Yanchuk, frontend developer in Vinnytsia",
+    "desc": "Ihor Yanchuk, frontend developer in Vinnytsia: the path since 2022, how I work, who I work with and what I don’t take on.",
+    "hA": "About",
+    "hB": "ME",
+    "lead": "Over 3.5 years of commercial work in teams, freelance now. No photo: a tester works here instead of me.",
+    "memeAlt": "A cat staring straight into the camera",
+    "memeCap": "Head of QA. Tests every build on a phone in the metro and looks at you like this.",
+    "phTop": "No photo",
+    "phBig": "Code instead of a face",
+    "phBot": "Cats are off",
+    "qaStamp": "QA passed",
+    "essayBig": "I’m a frontend-focused software engineer from Vinnytsia. I build sites and dashboards that open fast and move nicely.",
+    "essay1": "From 2022 I built my own projects, and went commercial in 2023 at a Vinnytsia web studio. That’s where I learned a simple thing: people don’t remember the animation. They remember <mark>whether the page opened on their phone</mark>.",
+    "essay2": "At a SaaS for pet owners the key pages scored about 60 in Lighthouse. I turned on SSR, split the code, virtualized the long lists and cut redundant requests, and they reached about 95. Since then I work in one order: measure first, decorate second.",
+    "essay3": "These days I freelance. I reply the same day and write every line of code you get myself. In a team I can lead others too: in my last one I mentored a junior developer and wrote the onboarding docs.",
+    "tlA": "How I",
+    "tlB": "GOT HERE",
+    "tlLead": "Four places and freelance now. On the right: what I took from each.",
+    "lessonL": "lesson",
+    "failL": "fail",
+    "nowL": "now",
+    "t1h": "Devavenua, Vinnytsia",
+    "t1w": "frontend developer",
+    "t1p": "Landing pages, a company website redesign, a large forum with roles, moderation and chat, a crypto exchange.",
+    "t1f": "We moved the code from JavaScript to TypeScript between live features. Now types come on day one.",
+    "t2h": "Foxycode.tech, Vinnytsia",
+    "t2w": "frontend developer",
+    "t2p": "A streaming platform for web, mobile and smart TVs (Tizen, WebOS, Android TV): the player, live streams, subscriptions and sync between devices.",
+    "t2f": "What flies in a browser crawls on a TV. Hence virtualized lists and part of the logic on the backend.",
+    "t3h": "EuroAFF, remote",
+    "t3w": "software engineer, SaaS",
+    "t3p": "Two products for pet owners, from requirements to release. SSR, code splitting, virtualization; analytics in Sentry, Mixpanel and GA.",
+    "t3f": "A third-party chat, TalkJS, held the product back. We replaced it with our own.",
+    "t4h": "Freelance",
+    "t4w": "fullstack, remote",
+    "t4p": "Shopify stores, Telegram bots that automate leads (websockets, pools), my own projects, including a game built with Electron. Ionov Store on Shopify Hydrogen.",
+    "t4f": "Open for projects.",
+    "prA": "My",
+    "prB": "RULES",
+    "prLead": "Six things I stick to on every project.",
+    "p1h": "Measure first",
+    "p1": "Before the first line of code I measure the old site’s speed. After launch I show the before and after numbers.",
+    "p2h": "The quote doesn’t grow",
+    "p2": "The price is fixed after the call. If the task grows, we talk about it before the work, not on the invoice.",
+    "p3h": "Friday demo",
+    "p3": "Every Friday there’s a working build on a staging server. No surprises at handover, because you’ve seen everything.",
+    "p4h": "The code is yours",
+    "p4": "The repository lives on your GitHub from day one. You don’t depend on me and can move to another developer.",
+    "p5h": "Motion with a reason",
+    "p5": "Movement should explain something. If an effect slows the phone down, it goes, however pretty it is.",
+    "p6h": "An honest “no”",
+    "p6": "If the task isn’t for me, I’ll say so on the first call and suggest who to talk to.",
+    "ynA": "What I",
+    "ynB": "TAKE ON",
+    "ynLead": "So you don’t spend time on a call that leads nowhere.",
+    "yH": "I take on",
+    "nH": "I don’t take on",
+    "ok1": "Sites for studios, firms and brands where looks and speed both matter",
+    "ok2": "Online shops with 100 to 5,000 products",
+    "ok3": "Dashboards, admin panels and CRMs for small teams",
+    "ok4": "Telegram bots for bookings, reminders and orders",
+    "ok5": "Speed and SEO audits of an existing site",
+    "no1": "“Make it like Apple, but in a week”",
+    "no2": "Maintaining someone else’s code without repo access",
+    "no3": "Work without a deposit",
+    "stA": "What I",
+    "stB": "CUT WITH",
+    "y1": "1 y",
+    "y2": "2 y",
+    "y3": "3 y",
+    "y4": "4 y",
+    "fast": "Loads in under 2.5 s",
+    "stLead": "The tools I work with. The number shows years in production. Grab the labels and throw them.",
+    "ctaH": "Next: a brief or a CV",
+    "ctaP": "Clients: a one-minute brief. Recruiters and teams: a CV with no cats.",
+    "ctaA": "Fill in the brief",
+    "ctaB": "Open the CV"
+  },
+  "contact": {
+    "title": "Start a project: brief and contacts — Ihor Yanchuk",
+    "desc": "Order a website or a shop: a one-minute brief, email, Telegram and Djinni. I reply within a working day. Timelines, payment and NDAs.",
+    "hA": "here",
+    "hB": "WRITE",
+    "lead": "A one-minute brief. I reply within a working day, in English or Ukrainian.",
+    "sideH": "No brief? Also fine",
+    "sideP": "Email or Telegram works too, if you prefer. Recruiters usually reach me through Djinni.",
+    "ringLabel": "Brief: open for projects now, send a brief",
+    "ring": "open for projects now / send a brief / ",
+    "ringB": "BRIEF",
+    "ringNote": "Open for projects",
+    "cvLink": "Hiring for a team? My CV is here",
+    "fTitle": "Client brief",
+    "fNo": "form #01",
+    "fName": "Your name",
+    "fMail": "Email for the reply",
+    "fMailPh": "name@company.com",
+    "fNeed": "What you need (pick any)",
+    "c1": "Website",
+    "c2": "Online shop",
+    "c3": "Dashboard or service",
+    "c4": "Animation & 3D",
+    "c5": "Telegram bot",
+    "c6": "Speed audit",
+    "fBud": "Budget",
+    "b0": "Not sure yet",
+    "b1": "under $3,000",
+    "b2": "$3,000–7,000",
+    "b3": "$7,000+",
+    "fWhen": "When do we start",
+    "w0": "No rush",
+    "w1": "This month",
+    "w2": "Yesterday",
+    "fMsg": "A few sentences about the task",
+    "fMsgPh": "What we’re building, for whom and by when",
+    "fProto": "The brief goes straight to my Telegram; the site doesn’t keep it. By pressing the button you agree to the privacy policy.",
+    "fSend": "Send the brief",
+    "fDone": "Brief received. I’ll email you within a working day and suggest a time for a call.",
+    "okAlt": "A kitten holding out a rose",
+    "okCap": "Thanks for reading all the way to the button. This is for you.",
+    "errCap": "Don’t panic, it’s just a few red fields.",
+    "errAlt": "A cat covering its nose with a paw",
+    "errCap3": "Me when the form fails for the third time.",
+    "errAlt3": "A cat yelling at a laptop",
+    "errCap5": "The form is on fire, but the cat believes in you. Left to fix: {fields}.",
+    "errAlt5": "A kitten giving a thumbs up in front of a fire",
+    "stamp": "RECEIVED",
+    "stampS": "reply by end of day",
+    "nxA": "What happens",
+    "nxB": "NEXT",
+    "nxLead": "After the brief it’s simple, with no extra calls.",
+    "n1h": "I reply",
+    "n1": "Within a working day I email you, clarify a couple of details and suggest a time for a call.",
+    "n2h": "A one-hour call",
+    "n2": "We go through the task and competitors. The next day I send a plan, a timeline and a fixed quote.",
+    "n3h": "Contract and kick-off",
+    "n3": "We fix the terms in writing (a contract or Upwork), you pay 30%, I set up the repository on your GitHub. You’ll see the first working build on Friday.",
+    "fqA": "Questions &",
+    "fqB": "ANSWERS",
+    "fqLead": "What people ask most. Didn’t find yours? Write, and I’ll add it here.",
+    "fqAside": "Eight questions that come up on every first call",
+    "faq": [
+      [
+        "How long does a project take?",
+        [
+          "A landing page takes 2–3 weeks, a company site 5–8, a shop or dashboard from two months. The exact timeline is fixed in writing after the first call.",
+          "If your deadline is tight, say so up front: I’ll suggest what can move to a second phase."
+        ]
+      ],
+      [
+        "How do I pay? Do you sign a contract?",
+        [
+          "Whatever suits you: a contract, Upwork or directly. Payment in parts: 30% upfront, the rest after each stage. In USD or EUR for clients abroad."
+        ]
+      ],
+      [
+        "I don’t have a design. What now?",
+        [
+          "Two options: I build from your Figma file, or we find a designer together. If you only have a brand book, that’s fine too; we’ll sort it out on the call."
+        ]
+      ],
+      [
+        "What happens after launch?",
+        [
+          "For the first month I fix anything that broke through no fault of yours, for free. After that, support is hourly or a retainer from $250 a month: updates, new pages, speed monitoring."
+        ]
+      ],
+      [
+        "Will the site be fast and visible in search?",
+        [
+          "Yes, that’s my main standard. Semantic markup, Open Graph, schema.org, a sitemap and hreflang for every language. You get a Lighthouse and WebPageTest before-and-after report at handover."
+        ]
+      ],
+      [
+        "What if the project is under NDA?",
+        [
+          "I sign the NDA before I see the details. In the portfolio such a project either doesn’t appear at all or shows up as a cover with an NDA stamp and numbers you approved."
+        ]
+      ],
+      [
+        "Do you work with clients abroad?",
+        [
+          "Yes. My English is B1: I read technical documentation and handle written communication with confidence. I work under a contract or via Upwork and take USD or EUR. My time zone is Vinnytsia, UTC+2: easy for Europe and half of the US working day."
+        ]
+      ],
+      [
+        "I only have an idea. Is it too early?",
+        [
+          "It isn’t. Write a couple of sentences, and on the first call we’ll work out what to do first and what can wait. Sometimes it turns out a Telegram bot is enough instead of a site."
+        ]
+      ]
+    ]
+  },
+  "lab": {
+    "title": "Lab: live web animation and speed demos — Ihor Yanchuk",
+    "desc": "Live demos: cut-out letters, physics, shaders, Flip, a variable font, and three page-speed experiments measured by your own browser.",
+    "no": "LAB",
+    "hA": "The",
+    "hB": "LAB",
+    "hBLabel": " Lab",
+    "lead": "This is where I try things that later end up in client projects. Everything below is live code, not video: poke it, drag it, scroll it.",
+    "demosLabel": "Live demos",
+    "paused": "paused",
+    "d1t": "Letters that run away",
+    "d1b": "Scatter",
+    "d1p": "CATCH THE CURSOR",
+    "d1h2": "Move the cursor over the letters",
+    "d1h2t": "Tap to scatter",
+    "d1w": "Every letter knows where the cursor is and steps aside in proportion to the distance. A spring pulls it back. On a phone, tap.",
+    "d2c": "+ cat",
+    "nerdAlt": "A cat in glasses raising a finger, about to correct someone",
+    "nerdCap": "Well, actually…",
+    "nerdPhTop": "Cats are off",
+    "nerdPhBig": "A nerd cat sat here",
+    "nerdPhBot": "He’d have corrected you",
+    "nerdT": "Why the demos pause",
+    "nerdP": "Each demo uses IntersectionObserver to know whether it’s visible. Once a card leaves the screen, its physics, WebGL and timers stop. Ten live demos on one page don’t heat up your laptop or drain your phone while you read. To be honest about the last three: they load the browser on purpose, and only after you press something. Chrome also counts the jumps from demo 8 against this page, so its own CLS gets a little worse after your runs.",
+    "egg": "P.S. Type “cat” on your keyboard. Don’t tell anyone.",
+    "d2t": "Label confetti",
+    "d2b": "Clear",
+    "d2h2": "Click to add",
+    "d2stage": "Labels with technology names fall and pile up",
+    "d2w": "Matter.js does the physics, but what falls are plain HTML elements: search engines and screen readers can see them. Click to add a label, drag to throw.",
+    "d2words": [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Shopify Hydrogen",
+      "TanStack Query",
+      "Zustand",
+      "Redux Toolkit",
+      "Tailwind CSS",
+      "GSAP",
+      "Three.js",
+      "NestJS",
+      "PostgreSQL",
+      "Prisma",
+      "Jest",
+      "Storybook",
+      "Loads in under 2.5 s",
+      "LCP under 2.5 s",
+      "Nova Poshta"
+    ],
+    "d3t": "Newspaper halftone",
+    "d3b": "Colour",
+    "d3h2": "Hover over the photo",
+    "d3w": "The photo turns into dots, like newspaper print. Under the lens you see the original, slightly magnified. It only redraws while the lens moves.",
+    "d4t": "A grid that rearranges",
+    "d4b": "Shuffle",
+    "d4bar": "Sorting",
+    "d4s1": "By year",
+    "d4s2": "By type",
+    "d4s3": "By name",
+    "d4s4": "Dense",
+    "d4w": "Flip remembers where the cards were and animates the difference. That is why sorting and changing density look like movement, not a jump.",
+    "d5t": "Magnetic weight",
+    "d5b": "Wave",
+    "d5p": "HEAVIER",
+    "d5h2": "Move the cursor nearby",
+    "d5w": "One variable font instead of seven files. Each letter’s weight depends on its distance from the cursor, so the word seems to reach for your hand. The wave is for phones.",
+    "d6t": "Scroll to turn pages",
+    "d6b": "Just scroll",
+    "d6w": "The pages are tied to scrolling: scroll faster and they turn faster. Same trick as the project book on the home page, only smaller.",
+    "d7t": "Ripples on a photo",
+    "d7b": "Next photo",
+    "d7h2": "Move the cursor over the photo",
+    "d7alt": "Cover of the Zerno project",
+    "d7w": "A fragment shader shifts pixels along sine waves and the cursor leaves rings on the water. On weak phones the resolution drops by itself.",
+    "d7nogl": "WebGL should be here, but the browser has it switched off. Showing a plain photo.",
+    "vGood": "good",
+    "vMid": "needs improvement",
+    "vPoor": "poor",
+    "zRuler": "Google’s lines",
+    "d8t": "Shifty layout",
+    "d8b": "Open the page",
+    "d8b2": "Open it again",
+    "d8w": "You reach for “Add to cart” and at the last moment the page slips a banner under your finger. The browser logs every jump like that and adds them up into CLS. Try both modes: same content, same delays, but in the second one I leave room for the photo and the banner before they arrive.",
+    "d8h2": "Press “Add to cart” the moment you see it",
+    "d8bar": "How the page loads",
+    "d8s1": "As usual",
+    "d8s2": "Space reserved",
+    "d8idle": "The Zerno shop page opens here",
+    "d8tap": "Zerno shop page",
+    "d8tapHelp": "Press to tap the screen. With a keyboard, the up and down arrows move the crosshair and Space or Enter taps under it.",
+    "d8opening": "The page is opening.",
+    "d8cap": "CLS, measured by your browser",
+    "d8capEst": "CLS, estimated with the formula: your browser doesn’t measure this",
+    "d8vp": "viewport {w} × {h}",
+    "d8fair": "I set the delays, the browser measures the shifts.",
+    "d8rulerLabel": "Google’s lines for CLS: up to 0.1 good, up to 0.25 needs improvement, above that poor.",
+    "d8rulerRuns": "Your runs: {list}.",
+    "d8was": "was here",
+    "d8now": "now here",
+    "d8moved": "moved {px} px",
+    "d8stampHit": "IN THE CART",
+    "d8stickerSub": "oops, that’s the subscription",
+    "d8resHit": "The coffee is in the cart.",
+    "d8resSub": "You got a subscription instead of the cart.",
+    "d8resMiss": "The tap missed the button.",
+    "d8resNone": "You never pressed.",
+    "d8forgiven": "The browser forgave this jump: it came {s} s after your tap.",
+    "d8live": "Run {n}: CLS {cls}, {verdict}. {result}",
+    "d8liveForgiven": "The browser forgave one jump because it came right after your tap.",
+    "d8abort": "Run stopped: the card left the screen.",
+    "d8fCart": "Cart {n}",
+    "d8fShip": "Free Nova Poshta delivery over 800 ₴",
+    "d8fCrumbs": "Ethiopia / washed / filter roast",
+    "d8fTitle": "Yirgacheffe",
+    "d8fNotes": "jasmine, lemon, 250 g",
+    "d8fPrice": "420 ₴",
+    "d8fAdd": "Add to cart",
+    "d8fBanner": "Subscribe for −10%: fresh coffee every two weeks",
+    "d8fDesc": "A washed Ethiopian with a light body and a tea-like finish. We roast on Fridays in Lviv and ship on Mondays.",
+    "d8fSpec": [
+      [
+        "Process",
+        "washed"
+      ],
+      [
+        "Altitude",
+        "1,900–2,100 m"
+      ],
+      [
+        "Brew",
+        "pour-over, AeroPress, filter machine"
+      ],
+      [
+        "Roast",
+        "light, for filter"
+      ]
+    ],
+    "d8fAlt": "Roasted coffee beans in a white bowl",
+    "d8fDumShip": "DELIVERY",
+    "d8fDumPhoto": "PHOTO 4:3",
+    "d8fDumBanner": "BANNER",
+    "d9t": "A button lost in thought",
+    "d9b": "Clear the receipt",
+    "d9w": "You press, nothing happens, you press again, and the shop gets two identical orders. The browser measures the pause from your press to the next frame: that’s INP. In “Feedback first” the button answers at once and ignores repeats, and I cut the heavy work into slices so the browser can paint between them.",
+    "d9h2": "Try pressing it a few times in a row",
+    "d9bar": "What the button does first",
+    "d9s1": "Work first",
+    "d9s2": "Feedback first",
+    "d9btn": "Place order, 420 ₴",
+    "d9busy": "Placing…",
+    "d9note": "The handler is busy for exactly 300 ms every time. It stands in for heavy work like recalculating the cart.",
+    "d9stampOk": "ACCEPTED",
+    "d9stampDup": "DUPLICATE",
+    "d9rHead": "ZERNO, LVIV. TILL 1",
+    "d9rEmpty": "The receipt is empty. Press the button.",
+    "d9rLine": "#{n}  ≈{ms} ms  {verdict}",
+    "d9rUnder": "#{n}  under 16 ms  {verdict}",
+    "d9rIgnored": "repeat, ignored",
+    "d9rSplit": "waiting {a} ms, handler {b} ms, to paint {c} ms",
+    "d9rLegendWait": "waiting",
+    "d9rLegendWork": "handler",
+    "d9rLegendPaint": "to paint",
+    "d9rOrders": "Orders: {n}{dups, plural, =0 {} one {, # of them a duplicate} other {, # of them duplicates}}",
+    "d9rWorst": "Worst: ≈{ms} ms",
+    "d9rWorstNote": "That’s how INP scores a short visit: by the worst press.",
+    "d9rCap": "That’s enough, five coffees are already on their way.",
+    "d9rFoot": "Not a real receipt. No coffee is coming.",
+    "d9rApprox": "approximate: your browser doesn’t expose Event Timing",
+    "d9rulerLabel": "Google’s lines for INP: up to 200 ms good, up to 500 ms needs improvement, above that poor.",
+    "d9live": "{ms, plural, one {# millisecond} other {# milliseconds}}, {verdict}. Orders: {orders}.",
+    "d9liveIgnored": "Repeat ignored, still one order.",
+    "d9liveCap": "That’s enough, five coffees are already on their way.",
+    "d9liveClear": "Receipt cleared.",
+    "d10t": "The bus lane",
+    "d10b": "+ widget",
+    "d10c": "Stop",
+    "d10w": "Third-party widgets and JavaScript animation share one lane, the main thread, so they get stuck in the same jam. A CSS transform animation has a bus lane: the compositor drives it, and the jam doesn’t touch it. Both labels move the same transform; the only difference is the lane.",
+    "d10h2": "Add two or three widgets",
+    "d10stage": "A two-lane road. A JavaScript animation drives in the shared lane, a CSS animation in the bus lane.",
+    "d10l1": "shared lane: main thread",
+    "d10l2": "bus lane: compositor",
+    "d10stencil": "CSS ONLY",
+    "d10dummy": "These are dummies: each one holds the main thread for exactly as long as it says.",
+    "d10widgets": [
+      {
+        "name": "Chat",
+        "cost": "120 ms every 1.5 s"
+      },
+      {
+        "name": "Ad pixels",
+        "cost": "80 ms every second"
+      },
+      {
+        "name": "Reviews",
+        "cost": "150 ms every 2 s"
+      },
+      {
+        "name": "Analytics",
+        "cost": "50 ms twice a second"
+      },
+      {
+        "name": "Map",
+        "cost": "200 ms every 2.5 s"
+      }
+    ],
+    "d10remove": "Remove the “{name}” widget",
+    "d10clear": "Clear the road",
+    "d10full": "No room for more widgets",
+    "d10fps": "{n, plural, one {frame} other {frames}} per second",
+    "d10meterCap": "frame time on the main thread, last 5 s",
+    "d10long": "longest frame in the last 5 s: {ms} ms",
+    "d10base": "your screen is giving {n, plural, one {# frame} other {# frames}} per second right now",
+    "d10loaf": "scripts took {ms} ms of it",
+    "d10meterNote": "The meter rides the shared lane too, so it freezes along with it. The compositor doesn’t report its frames, so lane 2 has no number: judge it by eye.",
+    "d10gsap": "GSAP gets stuck too. That’s why I load chats and pixels after the first interaction and hand motion that has to stay smooth to CSS.",
+    "d10scroll": "widgets wait while you scroll",
+    "d10liveAdd": "Added “{name}”. Main thread: {fps, plural, one {# frame} other {# frames}} per second, longest frame {ms, plural, one {# millisecond} other {# milliseconds}}.",
+    "d10liveRemove": "Removed “{name}”. Widgets left: {n}.",
+    "d10liveClear": "The road is clear.",
+    "d10livePeel": "The widgets peeled off on their own so the page stops lagging.",
+    "d10liveStop": "Motion stopped.",
+    "d10liveGo": "Motion resumed.",
+    "d10rm1": "JS metronome",
+    "d10rm2": "CSS metronome",
+    "d10strip": "{n, plural, one {# cell} other {# cells}} = 1 second. An empty cell is a frame that didn’t make it.",
+    "oA": "Want this",
+    "oB": "ON YOUR SITE?",
+    "oBLabel": "On your site?",
+    "oP": "Any of these can be adapted to your brand. I will tell you honestly which one helps sell and which one is just pretty.",
+    "oBtn": "Fill in the brief"
+  },
+  "cv": {
+    "title": "CV: frontend engineer, React & Next.js — Ihor Yanchuk",
+    "desc": "CV of a frontend engineer: 3.5+ years of commercial experience, React, Next.js, Shopify Hydrogen, TypeScript. Vinnytsia, remote, open to roles and projects.",
+    "hA": "Ihor",
+    "hB": "YANCHUK",
+    "hBLabel": "Yanchuk",
+    "lead": "Frontend-focused software engineer with 3.5+ years of commercial experience in teams. Websites, shops and dashboards where animation helps instead of slowing things down.",
+    "topLabel": "Candidate at a glance",
+    "k1": "Role",
+    "v1": "Software Engineer, frontend-focused",
+    "k2": "Where",
+    "v2": "Vinnytsia, Ukraine. Remote, UTC+2",
+    "k3": "Availability",
+    "v3": "Open to full-time roles and projects",
+    "k4": "Contacts",
+    "pdf": "How to save a PDF",
+    "write": "Get in touch",
+    "allWorksCv": "All projects",
+    "pdfNote": "Press Ctrl+P (⌘P on a Mac) and choose “Save as PDF”. The page lays itself out on A4 without the header and colour.",
+    "sAb": "In short",
+    "abP": "Every day I write React, Next.js and TypeScript, and build shops on Shopify Hydrogen. I write backend too: NestJS, PostgreSQL, Prisma, Strapi, bots on websockets. I’ve built streaming for smart TVs and a SaaS where I took key pages from ~60 to ~95 in Lighthouse. I mentored a junior developer. I’m looking for a team or a project where design and engineering sit at one table.",
+    "sSk": "Skills",
+    "sSkS": "most used first",
+    "skills": [
+      [
+        "Front-end",
+        [
+          [
+            "React, Next.js"
+          ],
+          [
+            "TypeScript, JavaScript"
+          ],
+          [
+            "HTML, CSS"
+          ],
+          [
+            "Shopify Hydrogen"
+          ],
+          [
+            "i18n: next-intl, i18next"
+          ],
+          [
+            "Shopify Liquid"
+          ],
+          [
+            "Remix (via Hydrogen)"
+          ],
+          [
+            "React Native"
+          ],
+          [
+            "Electron"
+          ]
+        ]
+      ],
+      [
+        "State and data",
+        [
+          [
+            "TanStack Query"
+          ],
+          [
+            "Redux Toolkit, RTK Query"
+          ],
+          [
+            "React Hook Form, Zod"
+          ],
+          [
+            "Zustand, Axios"
+          ],
+          [
+            "Formik, Chart.js"
+          ]
+        ]
+      ],
+      [
+        "Styling and UI",
+        [
+          [
+            "Sass/SCSS, Tailwind CSS"
+          ],
+          [
+            "CSS Modules, Mantine"
+          ],
+          [
+            "Material UI, Chakra UI"
+          ],
+          [
+            "shadcn/ui, Bootstrap"
+          ],
+          [
+            "Ant Design, styled-components"
+          ]
+        ]
+      ],
+      [
+        "Motion and 3D",
+        [
+          [
+            "GSAP, Motion"
+          ],
+          [
+            "Three.js"
+          ]
+        ]
+      ],
+      [
+        "Backend and infrastructure",
+        [
+          [
+            "Node.js, PostgreSQL, Firebase, OAuth"
+          ],
+          [
+            "NestJS, Prisma, TypeORM"
+          ],
+          [
+            "Docker, Cloudflare"
+          ],
+          [
+            "BullMQ, CI/CD"
+          ]
+        ]
+      ],
+      [
+        "Testing and quality",
+        [
+          [
+            "Jest, React Testing Library, MSW"
+          ],
+          [
+            "Storybook, Sentry, Husky"
+          ]
+        ]
+      ],
+      [
+        "Analytics",
+        [
+          [
+            "GA4, Mixpanel, Meta Pixel"
+          ]
+        ]
+      ],
+      [
+        "AI",
+        [
+          [
+            "Building with AI assistants: Claude, ChatGPT, Cursor"
+          ],
+          [
+            "LLMs in products: OpenAI API, Claude API, Vercel AI SDK, LangChain"
+          ]
+        ]
+      ],
+      [
+        "Principles",
+        [
+          [
+            "KISS, DRY, YAGNI, SOLID"
+          ]
+        ]
+      ]
+    ],
+    "sEx": "Experience",
+    "sExS": "3.5+ years",
+    "jobs": [
+      [
+        "05.2026 — present",
+        "Freelance",
+        "Fullstack, remote",
+        [
+          "Shops, Telegram bots and my own products, from the first call to launch.",
+          "Ionov Store: a headless Apple-tech store on Shopify Hydrogen with <b>1,000+ automated tests</b> on the cart, search and filters.",
+          "Bots that automate leads: websockets, pools.",
+          "My own projects, including a desktop game built with Electron."
+        ]
+      ],
+      [
+        "04.2025 — 02.2026",
+        "EuroAFF",
+        "Software Engineer, SaaS, remote",
+        [
+          "Two products for pet owners: pet-friendly rentals and pet sitting. Features from requirements to release.",
+          "Replaced the third-party chat (TalkJS) with an in-house one: no more vendor lock-in.",
+          "SSR, code splitting, virtualization and lazy loading: key pages <b>from ~60 to ~95</b> in Lighthouse.",
+          "Sentry, Mixpanel (onboarding funnels), GA and Meta Pixel; mentored a junior, introduced Husky and code reviews."
+        ]
+      ],
+      [
+        "08.2024 — 04.2025",
+        "Foxycode.tech",
+        "Frontend, Vinnytsia",
+        [
+          "A streaming platform for web, mobile and smart TVs (Tizen, WebOS, Android TV).",
+          "The player, live streams, subscriptions and accounts; notifications and sync between the web and mobile apps.",
+          "Loading, error and empty states, list virtualization, image optimization."
+        ]
+      ],
+      [
+        "07.2024 — 08.2024",
+        "Freelance, contract",
+        "Fullstack: frontend + NestJS",
+        [
+          "An iGaming platform: authentication, protected routes, key user flows.",
+          "Configurable blocks and events from a Strapi CMS + NestJS admin: content without releases.",
+          "Optimized assets and heavy components: critical screens <b>up to 2× faster</b>."
+        ]
+      ],
+      [
+        "05.2023 — 07.2024",
+        "Devavenua",
+        "Frontend, Vinnytsia",
+        [
+          "Landing pages, a company website redesign, a large forum (roles, moderation, comments, chat) and a crypto exchange.",
+          "Responsive layouts, reusable components, SEO and metadata.",
+          "JavaScript to TypeScript migration: refactored legacy modules and added typings."
+        ]
+      ]
+    ],
+    "sPr": "Selected projects",
+    "sPrS": "4 of 9",
+    "sEd": "Education and courses",
+    "edu": [
+      [
+        "March 2022",
+        "<b>Vocational College of Digital Technologies and Entrepreneurship</b>, graduated 2 March 2022"
+      ],
+      [
+        "April 2023",
+        "<b>New IT School</b>, Web Developer course, finished 5 April 2023"
+      ]
+    ],
+    "sLa": "Languages",
+    "la1": "Ukrainian<em>native</em>",
+    "la2": "English<em>B1: technical documentation, written communication</em>",
+    "endP": "References available on request.",
+    "endBtn": "Invite to an interview"
+  },
+  "privacy": {
+    "title": "Privacy policy — Ihor Yanchuk",
+    "desc": "What data the brief on Ihor Yanchuk’s site collects, why, where it’s stored and how to delete it. GDPR and Ukrainian data protection law.",
+    "hA": "Privacy",
+    "hB": "POLICY",
+    "lead": "In short: I collect the minimum, sell nothing and delete on request. Below is the same thing with the details.",
+    "tocL": "Contents",
+    "tldrL": "In short",
+    "updated": "Updated 20 November 2026",
+    "tldr": [
+      "The site only collects what you type into the brief yourself: your name, email and a note about the task.",
+      "I need it to reply to you. I don’t sell it, share it for ads or add you to newsletters.",
+      "A brief from the site arrives in my Telegram; the site itself doesn’t keep it. Correspondence is kept for up to 12 months, then deleted. Sooner if you ask.",
+      "No analytics. Spam protection without cookies or third-party trackers."
+    ],
+    "sections": [
+      [
+        "Who is responsible",
+        "<p>Ihor Yanchuk, Vinnytsia, Ukraine. Email for data questions: <a href=\"#\" data-mail>{email}</a>.</p><p>This policy covers yanchuk.dev and its English version.</p>"
+      ],
+      [
+        "What the brief collects",
+        "<div class=\"tbl\"><table><thead><tr><th>Field</th><th>Why</th><th>Required</th></tr></thead><tbody><tr><td>Name</td><td>To know what to call you</td><td>yes</td></tr><tr><td>Email</td><td>To reply</td><td>yes</td></tr><tr><td>Task type, budget, timing</td><td>To prepare for the call</td><td>no</td></tr><tr><td>Note about the task</td><td>To understand what you need</td><td>yes</td></tr></tbody></table></div><p>Nothing else: no phone, address or documents. If you email me or write on Telegram, I see what anyone you write to sees: your address or handle and the message.</p>"
+      ],
+      [
+        "Why, and on what basis",
+        "<p>The only purpose is to reply to your request and, if we agree, to prepare a contract. Under GDPR the basis is steps taken at your request before a contract (Art. 6(1)(b)) and the consent you give by sending the brief (Art. 6(1)(a)). Under Ukraine’s Law on Personal Data Protection the basis is your consent.</p>"
+      ],
+      [
+        "Where it’s stored, and for how long",
+        "<p>The site doesn’t keep your brief: the server passes it straight to my Telegram through a bot and writes nothing to a database, files or logs. The message sits in my Telegram account, which only I can access. I reply by email; my email provider runs its data centres in the EU.</p><p>Telegram is a separate service with its own <a href=\"https://telegram.org/privacy\">privacy policy</a>. Correspondence that didn’t lead to a contract, in Telegram and by email, is kept for up to 12 months, then deleted. If we work together, contract documents are kept for as long as Ukrainian tax law requires.</p>"
+      ],
+      [
+        "Cookies and what your browser stores",
+        "<p>There are no analytics on the site: it doesn’t count visits or send anything to ad networks. There are no cookies either, so there’s no cookie banner.</p><p>The brief is protected from spam by ALTCHA: when you start filling it in, your browser solves a small maths puzzle from my own server. No cookies, no third-party services, no browser fingerprinting. To stop floods of briefs, the server counts requests per IP address. Instead of the address itself it keeps a one-way code (a hash) for about 10 minutes after the last request, then deletes it.</p><p>Your browser keeps only your settings, the theme (day or night) and whether to show the cats, plus housekeeping marks for the intro and the page transitions: when you last saw the intro and what to show while the next page opens. The language isn’t stored: it lives only in the page address. None of this is about you, and none of it leaves your device.</p>"
+      ],
+      [
+        "Who I share data with",
+        "<p>No one for ads and no one for money. The only services that can see data are the ones the site can’t run without: the site host with its store for the spam counters, Telegram, where the brief arrives, and email. If the law requires me to hand data to an authority, I’ll tell you if I’m allowed to.</p>"
+      ],
+      [
+        "Your rights",
+        "<p>At any time you can:</p><ul><li>find out what data I hold about you;</li><li>correct it;</li><li>ask me to delete it;</li><li>withdraw your consent;</li><li>complain to the Ukrainian Parliament Commissioner for Human Rights or to the supervisory authority in your EU country.</li></ul><p>Email <a href=\"#\" data-mail>{email}</a> with the subject “Personal data”. I’ll reply within 30 days, usually much sooner.</p>"
+      ],
+      [
+        "Changes to this policy",
+        "<p>If the policy changes, I’ll update the date at the top. Significant changes will be explained here in one paragraph.</p>"
+      ],
+      [
+        "Photos and fonts",
+        "<p>The photos in the project covers come from free sources:</p><ul class=\"credits\" id=\"credits\"></ul><p>Fonts: Fixel by MacPaw (SIL OFL 1.1), Dela Gothic One, JetBrains Mono, Source Serif 4 (SIL OFL 1.1).</p>"
+      ]
+    ]
+  },
+  "notFound": {
+    "title": "Page not found — Ihor Yanchuk",
+    "desc": "This page doesn’t exist.",
+    "code": "Error 404",
+    "hA": "Page",
+    "hB": "ROLLED BACK",
+    "lead": "Nothing here. Maybe the link is old, or maybe I rolled this page back, like that WebGL product card. Here are three better ways on.",
+    "toHome": "Go to the home page",
+    "toWorks": "See the work",
+    "toForm": "Fill in the brief",
+    "hint": "Followed a link from my own site? Email {email} with the link and I’ll fix it.",
+    "memeAlt": "A puzzled cat holding its head with a paw",
+    "memeCap": "But it worked on my machine."
+  },
+  "formFull": {
+    "fNo": "form #01",
+    "c1": "Website",
+    "c2": "Online shop",
+    "c3": "Dashboard or service",
+    "c4": "Animation & 3D",
+    "c5": "Telegram bot",
+    "c6": "Speed audit",
+    "fBud": "Budget",
+    "b0": "Not sure yet",
+    "b1": "under $3,000",
+    "b2": "$3,000–7,000",
+    "b3": "$7,000+",
+    "fWhen": "When do we start",
+    "w0": "No rush",
+    "w1": "This month",
+    "w2": "Yesterday",
+    "fMsg": "A few sentences about the task",
+    "fMsgPh": "What we’re building, for whom and by when",
+    "fProto": "The brief goes straight to my Telegram; the site doesn’t keep it. By pressing the button you agree to the privacy policy.",
+    "fDone": "Brief received. I’ll email you within a working day and suggest a time for a call.",
+    "stampS": "reply by end of day"
+  },
+  "og": {
+    "case": "Case",
+    "meta": "Software Engineer / Vinnytsia / React, Next.js, Shopify",
+    "altCase": "{title} case: {result}",
+    "altPage": "{title}. Ihor Yanchuk, software engineer from Vinnytsia",
+    "heads": {
+      "works": "Work",
+      "about": "About",
+      "contact": "Contact and brief",
+      "lab": "Lab",
+      "cv": "CV",
+      "privacy": "Privacy policy"
+    }
+  }
+}

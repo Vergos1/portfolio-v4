@@ -1,0 +1,128 @@
+/* «Відбиток»: the press overlay (<zine-press>, mounted by the boot script in components/layout/press). 1:1 copy of
+   design/prototype/assets/transition.css: change both together. Loaded with the layout, so it applies at the first paint. */
+:root{
+  --press-e-feed:linear(0,.294,.518,.684,.802,.884,.938,.97,.988,.996,.999,1,1);
+  --press-e-tray:cubic-bezier(.7,0,.2,1);
+  --press-e-register:linear(0,.242,.449,.624,.77,.887,.98,1.051,1.101,1.133,1.15,1.154,1.147,1.132,1.112,1.087,1.062,1.039,1.019,1.005,1);
+  --press-e-stamp:linear(0,0,0,.001,.004,.013,.031,.068,.132,.237,.402,.647,1);
+  --press-e-settle:linear(0,.23,.421,.578,.704,.802,.875,.928,.963,.984,.995,.999,1);
+  --press-e-lift:linear(0,.001,.005,.016,.037,.072,.125,.198,.296,.422,.579,.77,1);
+  --press-e-drift:cubic-bezier(.37,0,.63,1);
+}
+@supports not (animation-timing-function:linear(0, 1)){
+  :root{
+    --press-e-feed:cubic-bezier(.165,.84,.44,1);
+    --press-e-register:cubic-bezier(.38,1.58,.415,1.195);
+    --press-e-stamp:cubic-bezier(.755,.05,.855,.06);
+    --press-e-settle:cubic-bezier(.215,.61,.355,1);
+    --press-e-lift:cubic-bezier(.55,.055,.675,.19);
+  }
+}
+
+zine-press{display:contents}
+zine-press [hidden]{display:none!important}
+zine-press .press-top,zine-press .press-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0;outline:0}
+/* z 200 in the root stacking context: above the header (.frame is z 1), the balls (40), the safe-area strip (61), the cat rain (94), toasts and .loadcat (95) */
+.press-frame{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:200;overflow:hidden;contain:strict;pointer-events:none;--pc:var(--orange)}
+zine-press:is([data-state=boot],[data-state=arrive],[data-state=feed],[data-state=wait],[data-state=slow],[data-state=snap],[data-state=stamp]) .press-frame{pointer-events:auto;cursor:progress}
+
+.press-sheet,.press-paper{position:absolute;inset:0}
+.press-paper{background:var(--paper2);border-block:2px solid var(--ink);box-shadow:0 10px 0 var(--ink),0 -10px 0 var(--ink)}
+zine-press[data-axis=x] .press-paper{border-block:0;border-inline:2px solid var(--ink);box-shadow:10px 0 0 var(--ink),-10px 0 0 var(--ink)}
+zine-press[data-stock=orange] .press-paper{background:var(--orange)}
+/* orange stock is a spot colour: it always takes the day's black ink, in either theme */
+zine-press[data-stock=orange] .press-frame{--pc:var(--lime);--ink:var(--day-ink);--paper2:var(--day-paper2);--grey:var(--day-grey)}
+
+.press-marks{position:absolute;inset:0 0 auto;height:100vh;height:100svh}
+.press-crop{position:absolute;width:26px;height:26px}
+.press-crop::before,.press-crop::after{content:"";position:absolute;background:var(--ink)}
+.press-crop::before{width:26px;height:2px}
+.press-crop::after{width:2px;height:26px}
+.press-crop.press-tl{left:calc(var(--gut) + 6px);top:calc(env(safe-area-inset-top,0px) + 18px)}
+.press-crop.press-tr{right:calc(var(--gutr) + 6px);top:calc(env(safe-area-inset-top,0px) + 18px)}
+.press-crop.press-bl{left:calc(var(--gut) + 6px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+.press-crop.press-br{right:calc(var(--gutr) + 6px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+.press-crop.press-tl::before{top:100%;left:-14px}.press-crop.press-tl::after{left:100%;top:-14px}
+.press-crop.press-tr::before{top:100%;right:-14px}.press-crop.press-tr::after{right:100%;top:-14px}
+.press-crop.press-bl::before{bottom:100%;left:-14px}.press-crop.press-bl::after{left:100%;bottom:-14px}
+.press-crop.press-br::before{bottom:100%;right:-14px}.press-crop.press-br::after{right:100%;bottom:-14px}
+.press-reg{position:absolute;width:30px;height:30px}
+.press-reg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:2}
+.press-reg .press-k{stroke:var(--ink)}
+.press-reg .press-o{stroke:var(--pc)}
+.press-reg.press-t{left:50%;margin-left:-15px;top:calc(env(safe-area-inset-top,0px) + 14px)}
+.press-reg.press-b{left:50%;margin-left:-15px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+.press-reg.press-l{left:calc(var(--gut) + 2px);top:50%;margin-top:-15px}
+.press-reg.press-r{right:calc(var(--gutr) + 2px);top:50%;margin-top:-15px}
+.press-slug{position:absolute;left:calc(var(--gut) + 46px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);max-width:calc(100% - 2 * (var(--gut) + 46px));font:500 11px/1 var(--mono);letter-spacing:.04em;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+zine-press[data-stock=orange] .press-slug{color:var(--ink)}
+
+.press-proof{position:absolute;left:0;right:0;top:50vh;top:50svh;transform:translateY(-50%);display:grid;place-items:center;padding:0 calc(var(--gut) + 40px)}
+.press-box{position:relative;display:grid}
+.press-plate{grid-area:1/1;display:flex;align-items:center;gap:clamp(14px,1.6vw,26px)}
+.press-plate svg{display:block;flex:none;overflow:visible}
+.press-proof[data-proof=cover] .press-plate{font-size:clamp(40px,9.2vw,168px);gap:calc(10em / 18)}
+.press-plate:is(.press-k,.press-k0) path{fill:var(--ink)}
+.press-plate.press-o path{fill:var(--pc)}
+.press-folio{display:grid;place-items:center;min-width:1.5em;height:1.5em;padding:0 .2em;font:900 clamp(30px,4.2vw,72px)/1 var(--display);letter-spacing:.02em;white-space:nowrap}
+.press-label{font:900 min(clamp(46px,9vw,170px), calc((84vw - 160px) / (var(--len,6) * .6)))/.92 var(--display);letter-spacing:-.02em;white-space:nowrap}
+.press-plate.press-o .press-folio{background:var(--pc);color:transparent}
+.press-plate.press-o .press-label{color:var(--pc)}
+.press-plate:is(.press-k,.press-k0) .press-folio{background:var(--ink);color:var(--paper2)}
+.press-plate:is(.press-k,.press-k0) .press-label{color:var(--ink)}
+
+.press-stamp{position:absolute;left:83%;top:135%;translate:-50% -50%;rotate:-12deg;opacity:.92;font-size:clamp(44px,5vw,88px);padding:.16em .3em .2em;line-height:.95;color:var(--orange);border:7px double var(--orange);mix-blend-mode:var(--blend);white-space:nowrap;text-align:center;pointer-events:none}
+.press-stamp svg{display:block;margin-inline:auto;overflow:visible;fill:currentColor}
+.press-stamp-top{height:.36em;margin-bottom:.12em}
+.press-stamp-num{height:1em}
+.press-stamp-date{display:block;margin-top:.5em;font:700 max(11px,.15em)/1 var(--mono);letter-spacing:.14em}
+
+.press-sticker{position:absolute;left:calc(var(--gut) + 40px);bottom:calc(env(safe-area-inset-bottom,0px) + 56px);bottom:calc(100% - 100svh + env(safe-area-inset-bottom,0px) + 56px)}
+.press-sticker .loadcat{position:static}
+.press-sticker .dymo{display:inline-block;rotate:2deg;cursor:default}
+
+@keyframes press-on{from{opacity:0}to{opacity:1}}
+@keyframes press-settle{from{scale:1.035}to{scale:1}}
+@keyframes press-drift{from{translate:8px -6px}to{translate:12px -3px}}
+@keyframes press-lift{to{translate:0 -14px;opacity:0}}
+@keyframes press-bail{to{opacity:0;visibility:hidden;pointer-events:none}}
+/* while the sheet covers the page there is nothing to scroll and no scrollbar: the gutter is reserved only then, so nothing
+   underneath reflows. The first wheel or touch still takes the sheet away (SKIP). Failsafe: unlocked by 2.6 s anyway. */
+html:has(zine-press:is([data-state=boot],[data-state=arrive],[data-state=feed],[data-state=wait],[data-state=slow],[data-state=snap],[data-state=stamp])){overflow:hidden;scrollbar-gutter:stable;animation:press-unlock 1ms steps(1,start) 2600ms both}
+@keyframes press-unlock{to{overflow:visible}}
+/* failsafe: whatever happens to the script, the sheet is gone by --press-bail (boot N+2600, arrival click+2600) */
+zine-press[data-bail] .press-frame{animation:press-bail 1ms steps(1,start) var(--press-bail,2600ms) both}
+zine-press[data-ink=boot] :is(.press-plate.press-o,.press-reg .press-o){translate:8px -6px}
+zine-press[data-ink=boot] .press-plate.press-o{animation:press-on 1ms steps(1,start) 60ms both,press-settle 80ms var(--press-e-settle) 60ms both,press-drift 800ms var(--press-e-drift) 600ms infinite alternate}
+zine-press[data-ink=boot] :is(.press-reg .press-o,.press-slug){animation:press-on 1ms steps(1,start) 60ms both}
+zine-press[data-ink=boot] .press-plate.press-k{translate:-4px 3px;animation:press-on 1ms steps(1,start) 160ms both,press-settle 80ms var(--press-e-settle) 160ms both}
+zine-press[data-ink=arrive] :is(.press-plate.press-o,.press-reg .press-o){translate:8px -6px}
+zine-press[data-ink=arrive] .press-plate.press-k{translate:-4px 3px}
+zine-press[data-ink=arrive] .press-plate.press-o{animation:press-drift 800ms var(--press-e-drift) 600ms infinite alternate}
+zine-press[data-ink=lang] .press-plate.press-k0{animation:press-lift 100ms var(--press-e-lift) both}
+zine-press[data-ink=lang] :is(.press-plate.press-o,.press-reg .press-o){translate:8px -6px}
+zine-press[data-ink=lang] .press-plate.press-o{animation:press-on 1ms steps(1,start) 100ms both,press-settle 80ms var(--press-e-settle) 100ms both}
+zine-press[data-ink=lang] .press-reg .press-o{animation:press-on 1ms steps(1,start) 100ms both}
+zine-press[data-ink=lang] .press-plate.press-k{translate:-4px 3px;animation:press-on 1ms steps(1,start) 140ms both,press-settle 80ms var(--press-e-settle) 140ms both}
+
+@media (max-width:700px){
+  .press-reg{width:22px;height:22px}
+  .press-reg.press-t{margin-left:-11px}
+  .press-reg.press-b{left:74%;margin-left:-11px}
+  .press-reg.press-l,.press-reg.press-r{display:none}
+  .press-crop{width:18px;height:18px}
+  .press-crop::before{width:18px}
+  .press-crop::after{height:18px}
+  .press-proof{padding:0 var(--gut)}
+  .press-plate{flex-direction:column;align-items:flex-start;gap:12px}
+  .press-proof[data-proof=cover] .press-plate{font-size:clamp(34px,14.6vw,84px);gap:.06em}
+  .press-proof[data-proof=cover] .press-plate svg + svg{margin-left:-.06em}
+  .press-folio{font-size:28px}
+  .press-label{font-size:min(clamp(44px,17vw,96px), calc((100vw - 40px) / (var(--len,6) * .58)));white-space:normal}
+  .press-stamp{left:55%;top:92%;translate:-50% 0;font-size:clamp(34px,12vw,58px);border-width:6px}
+  .press-slug{left:calc(var(--gut) + 30px);max-width:calc(100% - 2 * (var(--gut) + 30px));font-size:10px}
+  .press-sticker{left:var(--gut)}
+}
+
+@media (prefers-reduced-motion:reduce){zine-press .press-frame{display:none!important}}
+@media print{zine-press{display:none!important}}

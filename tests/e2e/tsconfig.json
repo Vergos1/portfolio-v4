@@ -1,0 +1,11 @@
+{
+  // E2E tests and the Playwright config: type-checked by `npm run typecheck`,
+  // kept out of the root tsconfig so `next build` does not check or depend on them.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts", "../../playwright.config.ts"],
+  "exclude": []
+}

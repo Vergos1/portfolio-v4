@@ -1,0 +1,23 @@
+.pg-404 .e404{display:grid;grid-template-columns:repeat(12,1fr);border-bottom:var(--line);min-height:min(78svh,760px)}
+.pg-404 .e404 .stage{grid-column:span 6;border-right:var(--line);display:grid;place-items:center;padding:48px 26px;position:relative;overflow:hidden;order:-1}
+.pg-404 .e404 .stage .meme{max-width:min(420px,100%);rotate:-5deg}
+.pg-404 .e404 .stage .meme figcaption{font-size:13px}
+.pg-404 .e404 .stage > .meme,.pg-404 .e404 .big404{grid-area:1/1}
+html.memes-off .pg-404 .e404 .stage .meme{display:block!important;visibility:hidden}
+.pg-404 .e404 .big404{visibility:hidden;font-family:var(--display);font-size:clamp(70px,10.5vw,190px);line-height:.85;margin:0}
+.memes-off .pg-404 .e404 .big404{visibility:visible}
+.pg-404 .e404 .msg{grid-column:span 6;padding:48px clamp(22px,4vw,64px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.pg-404 .e404 .code{font-family:var(--mono);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.pg-404 .e404 h1{margin:0;font-family:var(--display);font-size:clamp(40px,5vw,84px);line-height:.95;display:flex;flex-wrap:wrap;gap:.1em .22em;align-items:center}
+.pg-404 .e404 .msg > p{margin:0;font-family:var(--serif);font-size:19px;line-height:1.6;max-width:22.2em} /* 22.2em = the former 44ch of Source Serif 4 at 19 px: in em the line length does not change when the serif swaps in, so the centred column (and the h1 in it) does not move */
+.pg-404 .e404 .row{display:flex;flex-wrap:wrap;gap:12px}
+.pg-404 .e404 .hint{font-family:var(--mono);font-size:12px;color:var(--grey);max-width:46ch;line-height:1.5}
+.pg-404 .e404 .ghost{position:absolute;font-family:var(--display);font-size:22vw;line-height:.8;color:transparent;-webkit-text-stroke:2px rgb(var(--ink-rgb) / .08);bottom:-4vw;left:-1vw;pointer-events:none;user-select:none}
+.memes-off .pg-404 .e404 .ghost{display:none}
+@media (max-width:900px){
+  .pg-404 .e404{min-height:0}
+  .pg-404 .e404 .stage,.pg-404 .e404 .msg{grid-column:1/-1;border-right:0}
+  .pg-404 .e404 .stage{order:0;padding:30px 18px 36px}
+  .pg-404 .e404 .stage .meme{max-width:min(60%,240px)}
+  .pg-404 .e404 .msg{padding:30px 18px 34px;border-bottom:var(--line)}
+}
