@@ -1,5 +1,5 @@
 import { BRIEF_API } from '@/constants';
-import { test, expect, visitorIp } from './support/fixtures';
+import { test, expect, visit, visitorIp, waitForIdle } from './support/fixtures';
 
 const EXPECTED: Record<string, string | RegExp> = {
   'strict-transport-security': /^max-age=\d{8,}; includeSubDomains$/,
@@ -17,6 +17,19 @@ const CSP_MUST = [
 
 test.describe('security headers', () => {
   test.skip(({ isMobile }) => isMobile, 'server responses do not depend on the viewport: checked once, in the desktop project');
+
+  test('off Vercel the analytics stays out: no script, no request for it, nothing from another origin', async ({ page, baseURL }) => {
+    const requested: string[] = [];
+    page.on('request', r => requested.push(r.url()));
+    for (const [locale, route] of [['uk', '/'], ['en', '/works']] as const) {
+      await visit(page, locale, route);
+      await waitForIdle(page);
+      await expect(page.locator('script[src*="insights"]')).toHaveCount(0);
+    }
+    const foreign = requested.map(url => new URL(url)).filter(u => u.protocol.startsWith('http') && u.origin !== new URL(baseURL!).origin);
+    expect(foreign.map(String), 'requests to other origins').toEqual([]);
+    expect(requested.filter(url => url.includes('/_vercel/')), 'requests only Vercel can answer').toEqual([]);
+  });
 
   test('every kind of response carries them, none says X-Powered-By', async ({ request }) => {
     const home = await (await request.get('/')).text();

@@ -60,6 +60,7 @@ Two languages: Ukrainian by default (`/…`) and English (`/en/…`).
 | Matter.js | 2D physics |
 | Three.js | WebGL demos |
 | ALTCHA | Spam protection without captchas or cookies |
+| Vercel Web Analytics | Cookieless visit statistics, only on Vercel deployments |
 | Upstash Redis + Ratelimit | Shared rate limits for the brief form |
 | next/font | Local fonts with only the needed subsets |
 | Playwright + axe-core | End-to-end, visual and accessibility tests |

@@ -1064,12 +1064,12 @@
     "lead": "In short: I collect the minimum, sell nothing and delete on request. Below is the same thing with the details.",
     "tocL": "Contents",
     "tldrL": "In short",
-    "updated": "Updated 20 November 2026",
+    "updated": "Updated 7 December 2026",
     "tldr": [
-      "The site only collects what you type into the brief yourself: your name, email and a note about the task.",
+      "The only personal details the site collects are the ones you type into the brief yourself: your name, email and a note about the task.",
       "I need it to reply to you. I don’t sell it, share it for ads or add you to newsletters.",
       "A brief from the site arrives in my Telegram; the site itself doesn’t keep it. Correspondence is kept for up to 12 months, then deleted. Sooner if you ask.",
-      "No analytics. Spam protection without cookies or third-party trackers."
+      "Visits are counted by Vercel Web Analytics, anonymously and without cookies. Spam protection uses no cookies or third-party trackers either."
     ],
     "sections": [
       [
@@ -1082,7 +1082,7 @@
       ],
       [
         "Why, and on what basis",
-        "<p>The only purpose is to reply to your request and, if we agree, to prepare a contract. Under GDPR the basis is steps taken at your request before a contract (Art. 6(1)(b)) and the consent you give by sending the brief (Art. 6(1)(a)). Under Ukraine’s Law on Personal Data Protection the basis is your consent.</p>"
+        "<p>The brief data has one purpose: to reply to your request and, if we agree, to prepare a contract. Under GDPR the basis is steps taken at your request before a contract (Art. 6(1)(b)) and the consent you give by sending the brief (Art. 6(1)(a)). Under Ukraine’s Law on Personal Data Protection the basis is your consent.</p><p>I count visits to learn which pages are useful. Under GDPR the basis is my legitimate interest (Art. 6(1)(f)).</p>"
       ],
       [
         "Where it’s stored, and for how long",
@@ -1090,11 +1090,11 @@
       ],
       [
         "Cookies and what your browser stores",
-        "<p>There are no analytics on the site: it doesn’t count visits or send anything to ad networks. There are no cookies either, so there’s no cookie banner.</p><p>The brief is protected from spam by ALTCHA: when you start filling it in, your browser solves a small maths puzzle from my own server. No cookies, no third-party services, no browser fingerprinting. To stop floods of briefs, the server counts requests per IP address. Instead of the address itself it keeps a one-way code (a hash) for about 10 minutes after the last request, then deletes it.</p><p>Your browser keeps only your settings, the theme (day or night) and whether to show the cats, plus housekeeping marks for the intro and the page transitions: when you last saw the intro and what to show while the next page opens. The language isn’t stored: it lives only in the page address. None of this is about you, and none of it leaves your device.</p>"
+        "<p>Visits are counted by Vercel Web Analytics, my host’s own tool, so I can see which pages get read and where readers come from. When a page opens, it records the time, the page address and its route pattern, where you came from, some of the address parameters, your country, region and city, your operating system, browser and device type. Instead of cookies, a hash made from the request itself tells visitors apart; it lasts no longer than a day, so you can’t be followed from one day to the next or onto other sites. All I see is statistics, with no names or IP addresses.</p><p>There are no ad networks on the site. There are no cookies either, so there’s no cookie banner.</p><p>The brief is protected from spam by ALTCHA: when you start filling it in, your browser solves a small maths puzzle from my own server. No cookies, no third-party services, no browser fingerprinting. To stop floods of briefs, the server counts requests per IP address. Instead of the address itself it keeps a one-way code (a hash) for about 10 minutes after the last request, then deletes it.</p><p>Your browser keeps only your settings, the theme (day or night) and whether to show the cats, plus housekeeping marks for the intro and the page transitions: when you last saw the intro and what to show while the next page opens. The language isn’t stored: it lives only in the page address. None of this is about you, and none of it leaves your device.</p>"
       ],
       [
         "Who I share data with",
-        "<p>No one for ads and no one for money. The only services that can see data are the ones the site can’t run without: the site host with its store for the spam counters, Telegram, where the brief arrives, and email. If the law requires me to hand data to an authority, I’ll tell you if I’m allowed to.</p>"
+        "<p>No one for ads and no one for money. The only services that can see data are the ones the site can’t run without: the site host, Vercel (which also counts the visits), with its store for the spam counters, Telegram, where the brief arrives, and email. If the law requires me to hand data to an authority, I’ll tell you if I’m allowed to.</p>"
       ],
       [
         "Your rights",
@@ -1102,7 +1102,7 @@
       ],
       [
         "Changes to this policy",
-        "<p>If the policy changes, I’ll update the date at the top. Significant changes will be explained here in one paragraph.</p>"
+        "<p>If the policy changes, I’ll update the date at the top. Significant changes will be explained here in one paragraph.</p><p>7 December 2026: added anonymous visit statistics (Vercel Web Analytics). Before that the site had no analytics.</p>"
       ],
       [
         "Photos and fonts",

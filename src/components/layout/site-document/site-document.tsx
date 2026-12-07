@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Analytics } from '@vercel/analytics/next';
 import type { Locale } from '@/i18n/routing';
 import { ClientMessages } from '@/i18n/client-messages';
 import { fontVars } from '@/config/fonts';
@@ -11,6 +12,9 @@ import { InPageJumps } from '../in-page-jumps';
 import { Press } from '../press';
 import { SiteRuntime } from '../site-runtime';
 import { SpeedStamp } from '../speed-stamp';
+
+// only Vercel serves the analytics script: anywhere else it is a 404, and in development a script the CSP blocks
+const HAS_ANALYTICS = process.env.VERCEL === '1' && process.env.NODE_ENV === 'production';
 
 export function SiteDocument({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
@@ -37,6 +41,7 @@ export function SiteDocument({ locale, children }: { locale: Locale; children: R
               already know, so it is here from the start (WCAG 4.1.3) */}
           <div className="toastbox" id={TOAST_BOX_ID} role="status" aria-live="polite" />
         </ClientMessages>
+        {HAS_ANALYTICS && <Analytics />}
       </body>
     </html>
   );

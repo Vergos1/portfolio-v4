@@ -20,6 +20,7 @@
     "@gsap/react": "^2.1.2",
     "@upstash/ratelimit": "2.2.0",
     "@upstash/redis": "1.41.0",
+    "@vercel/analytics": "^2.0.1",
     "altcha": "^3.7.0",
     "altcha-lib": "^2.9.0",
     "gsap": "^3.15.1",

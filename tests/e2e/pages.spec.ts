@@ -19,8 +19,8 @@ const NO_COOKIES: Record<Locale, RegExp> = {
   en: /There are no cookies either, so there’s no cookie banner\./,
 };
 const STORAGE_TRUTH: Record<Locale, RegExp[]> = {
-  uk: [/Аналітики на сайті немає/, /тема \(день чи ніч\) і чи показувати котиків/, /заставки/, /Мова сайту не зберігається/],
-  en: [/There are no analytics on the site/, /the theme \(day or night\) and whether to show the cats/, /intro/, /The language isn’t stored/],
+  uk: [/Vercel Web Analytics/, /хеш, обчислений із самого запиту; він живе не довше доби/, /тема \(день чи ніч\) і чи показувати котиків/, /заставки/, /Мова сайту не зберігається/],
+  en: [/Vercel Web Analytics/, /a hash made from the request itself tells visitors apart; it lasts no longer than a day/, /the theme \(day or night\) and whether to show the cats/, /intro/, /The language isn’t stored/],
 };
 
 test.describe('about page', () => {
@@ -211,7 +211,8 @@ test.describe('privacy page', () => {
         await expect(section).toContainText(NO_COOKIES[locale]);
         await expect(section.getByText(NO_COOKIES[locale])).toBeVisible();
         for (const truth of STORAGE_TRUTH[locale]) await expect(section, `the section says ${truth}`).toContainText(truth);
-        await expect(page.getByRole('main'), 'no visit counting is promised anywhere').not.toContainText(locale === 'en' ? /counts visits/ : /рахує відвідування знеособлено/);
+        await expect(page.getByRole('main'), 'nowhere says the visits are not counted').not.toContainText(
+          locale === 'en' ? /No analytics|There are no analytics/ : /Аналітики на сайті немає|не рахує відвідування/);
 
         await idle(page);
         expect((await context.cookies()).map(c => c.name), 'cookies the site stored').toEqual([]);
