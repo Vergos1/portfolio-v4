@@ -263,6 +263,8 @@ html[lang=en] .round.city{font-size:13px}
 @media (prefers-reduced-motion: reduce){.phys{height:auto;min-height:min(64svh,560px)}}
 @media (prefers-reduced-motion: reduce) and (max-width:900px){.phys{min-height:480px}}
 @media (prefers-reduced-motion: reduce){.stack .hint2{display:none}}
+/* phones: no «grab and throw» label over the stack */
+@media (max-width:520px){.stack .hint2{display:none}}
 
 .works .stage{position:relative;height:100svh;min-height:680px;display:flex;align-items:center;justify-content:center;padding:84px var(--gutr) 46px var(--gut);overflow:hidden}
 .book{position:relative;width:min(1640px,100%);height:min(78svh,820px);perspective:2400px;display:grid;grid-template-columns:1fr 1fr}

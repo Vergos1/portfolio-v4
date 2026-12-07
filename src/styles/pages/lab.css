@@ -33,7 +33,7 @@ html.memes-off .p-lab #d2 .labcat{display:none}
 html.memes-off .p-lab #d2 .addcat{visibility:hidden}
 html.memes-off .p-lab .nerd .egg{visibility:hidden}
 .p-lab .nerd{display:grid;grid-template-columns:auto 1fr;gap:clamp(22px,3vw,48px);align-items:center;padding:clamp(28px,4vw,60px) clamp(16px,2vw,32px);border-bottom:var(--line);background:var(--paper)}
-.p-lab .nerd .meme{max-width:210px;width:100%;rotate:-4deg}
+.p-lab .nerd .meme{max-width:210px;width:100%;margin:0;rotate:-4deg}
 .p-lab .nerd-txt{max-width:64ch}
 .p-lab .nerd-txt h2{margin:0 0 12px;font-family:var(--display);font-size:clamp(24px,2.6vw,36px);line-height:1.05;text-transform:uppercase}
 .p-lab .nerd-txt p{margin:0 0 12px;font-size:17px;line-height:1.55}
