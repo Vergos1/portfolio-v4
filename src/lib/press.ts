@@ -1,6 +1,6 @@
 'use client';
 import type { PressKind, PressNote } from '@/types';
-import { PRESS_OFFSET, PRESS_T as T } from '@/constants';
+import { PRESS_OFFSET, PRESS_T as T, HEADER_ID } from '@/constants';
 import { resetScroll, getLenis } from './lenis';
 import { at, cancelAll, ease, isFrozen, now, phone, play, reduced, seekTo, timersInfo } from './press.motion';
 import { loadGlyphs, misprintHTML, plateHTML, pressDom, setProof, timeStampHTML } from './press.dom';
@@ -127,6 +127,8 @@ function restoreScroll(y: number) {
   const top = Math.min(Math.max(0, y), max);
   getLenis()?.scrollTo(top, { immediate: true, force: true });
   window.scrollTo({ top, behavior: 'instant' });
+  // the jump back is not the visitor scrolling down: the header they just used stays on screen
+  document.getElementById(HEADER_ID)?.classList.remove('hide');
 }
 
 function startNav(dest: PressDest, kb: boolean) {
