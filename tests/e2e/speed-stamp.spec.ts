@@ -1,6 +1,3 @@
-/* The footer's live speed stamp: the site's own mobile Lighthouse score and LCP (src/content/speed.ts), on every page in
-   both languages, server-rendered text linking to the PageSpeed Insights report in a new tab, and never shown below
-   SPEED_STAMP_MIN. Which branch runs depends on the data: with a score below the line the stamp must be absent. */
 import { SPEED_STAMP_MIN } from '@/constants';
 import { SPEED } from '@/content/speed';
 import { test, expect, visit, LOCALES, MESSAGES, type Locale } from './support/fixtures';

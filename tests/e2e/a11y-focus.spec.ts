@@ -1,17 +1,3 @@
-/* Focus, names and the things that must never cover content (docs/audit/a11y.md, docs/audit/ux.md, fixed 2026-11-21).
-   - The home book (1440: pinned, pages turn on scroll): Tab follows the pages as they are read, p1 to the end page,
-     each stop on screen and not under a sheet; the pages a sheet covers are inert; Shift+Tab walks back the same way.
-     With reduced motion the book opens on the focused page without motion.
-   - A focused element is never under the sticky header (WCAG 2.4.11): Shift+Tab up /lab and /contact.
-   - The toasts' live region is in the page before the first toast, and the toast lands in that same region (4.1.3).
-   - Names: each «Копіювати» says what it copies; the lab h1 is one word; the cats switch keeps its name and says its
-     state with aria-pressed; the footer's pages are a navigation landmark and its contacts are links; /works has no
-     h1 → h3 jump.
-   - The rolling balls: none on phones; on wide screens they roll off while a form, a button, a price tag or the
-     footer is at the bottom edge.
-   - The hero sticker never lies on the hint, the print caption never on the photo (390); the 404 buttons are on the
-     first screen of a phone; copy buttons, the brief's options and the CV contacts are 44 px to tap on a phone.
-   Every test also fails on console errors and uncaught page errors (the `page` fixture). */
 import type { Locator, Page } from '@playwright/test';
 import { projectsFor } from '@/content/projects';
 import { test, expect, LOCALES, MESSAGES, visit, waitForIdle } from './support/fixtures';
@@ -22,17 +8,13 @@ type Rect = { left: number; top: number; right: number; bottom: number };
 const overlaps = (a: Rect, b: Rect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 const rectOf = (l: Locator) => l.evaluate(el => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; });
 
-/** The focused element: its text, whether it is in the book, and whether it is really on screen (not under a sheet or the header). */
 const focusNow = (page: Page) => page.evaluate(() => {
   const a = document.activeElement as HTMLElement;
   const r = a.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   return { text: (a.textContent ?? '').trim(), inBook: !!a.closest('#book'), seen: !!hit && (hit === a || a.contains(hit)) };
 });
-/** How many pages of the book can take the focus now (the rest are inert). */
 const livePages = (page: Page) => page.locator('#book .pg').evaluateAll(ps => ps.filter(p => !(p as HTMLElement).inert).length);
-
-/* ---------- the book ---------- */
 
 for (const motion of ['no-preference', 'reduce'] as const) test.describe(`the home book with the keyboard (motion: ${motion})`, () => {
   test.use({ reducedMotion: motion });
@@ -67,8 +49,6 @@ for (const motion of ['no-preference', 'reduce'] as const) test.describe(`the ho
   });
 });
 
-/* ---------- the sticky header ---------- */
-
 test.describe('a focused element is never under the sticky header (WCAG 2.4.11)', () => {
   for (const route of ['/lab', '/contact']) test(`Shift+Tab up ${route}`, async ({ page }) => {
     await visit(page, 'uk', route);
@@ -92,8 +72,6 @@ test.describe('a focused element is never under the sticky header (WCAG 2.4.11)'
   });
 });
 
-/* ---------- live region, names, landmarks, headings ---------- */
-
 test.describe('screen readers', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -114,17 +92,14 @@ test.describe('screen readers', () => {
     const m = MESSAGES[locale];
     await visit(page, locale, '/contact');
     await waitForIdle(page);
-    // every copy button says what it copies
     const copies = page.getByRole('main').getByRole('button', { name: new RegExp(`^${m.common.copy} `) });
     await expect(copies).toHaveCount(4);
     const names = await copies.evaluateAll(bs => bs.map(b => b.getAttribute('aria-labelledby')!.split(' ').map(id => document.getElementById(id)!.textContent!.trim()).join(' ')));
     expect(new Set(names).size, `distinct names: ${names.join(' | ')}`).toBe(4);
-    // the cats switch: one name, the state in aria-pressed
     const cats = page.getByRole('contentinfo').getByRole('button', { name: m.common.memesName, exact: true });
     await expect(cats).toHaveAttribute('aria-pressed', 'true');
     await cats.click();
     await expect(page.getByRole('contentinfo').getByRole('button', { name: m.common.memesName, exact: true })).toHaveAttribute('aria-pressed', 'false');
-    // the footer: pages in a navigation landmark, contacts as links
     const footNav = page.getByRole('contentinfo').getByRole('navigation', { name: m.common.footNav });
     await expect(footNav).toBeVisible();
     await expect(footNav.getByRole('link').first()).toBeVisible();
@@ -132,18 +107,14 @@ test.describe('screen readers', () => {
     await expect(mail).toHaveCount(1);
     expect(await page.getByRole('contentinfo').locator('.ct a').count(), 'every contact is a link').toBeGreaterThanOrEqual(4);
 
-    // the lab heading is one word
     await visit(page, locale, '/lab');
     await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(m.lab.hA + m.lab.hBLabel);
 
-    // /works: no level is skipped
     await visit(page, locale, '/works');
     const levels = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll(hs => hs.map(h => +h.tagName[1]));
     levels.forEach((l, i) => { if (i) expect(l - levels[i - 1], `heading ${i + 1} (h${l}) after h${levels[i - 1]}`).toBeLessThanOrEqual(1); });
   });
 });
-
-/* ---------- the rolling balls ---------- */
 
 test.describe('the rolling balls never cover content', () => {
   test('phones have none', async ({ page, isMobile }) => {
@@ -158,13 +129,10 @@ test.describe('the rolling balls never cover content', () => {
     await visit(page, 'uk', '/');
     await waitForIdle(page);
     const rolls = page.locator('.rolls');
-    // over plain text (the about section at the bottom edge) they stay
     await page.locator('#about, .about').first().evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight / 3, behavior: 'instant' }));
     await expect(rolls).not.toHaveClass(/\baway\b/);
-    // the target in the middle of the screen first: whatever drops in (the price tags) lands where it belongs
     await page.locator(target).first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForTimeout(2_000);
-    // the target's top 60 px above the bottom edge (again if a pin set up meanwhile has moved it)
     await expect(async () => {
       await page.locator(target).first().evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight + 60, behavior: 'instant' }));
       await expect(rolls).toHaveClass(/\baway\b/, { timeout: 1_500 });
@@ -177,8 +145,6 @@ test.describe('the rolling balls never cover content', () => {
   });
 });
 
-/* ---------- overlaps and tap targets ---------- */
-
 test.describe('nothing lies on the text', () => {
   for (const locale of LOCALES) test(`the hero sticker never lies on the hint or the lead (${locale})`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'the sticker is shown on wide screens');
@@ -188,7 +154,7 @@ test.describe('nothing lies on the text', () => {
       await waitForIdle(page);
       const tag = page.locator('.stickers .tag');
       await expect(tag).toBeVisible();
-      await page.waitForTimeout(2000); // its drop-in (scale and spin) is over: it rests on its tilt
+      await page.waitForTimeout(2000);
       const s = await rectOf(tag);
       expect(overlaps(s, await rectOf(page.locator('.hero .hint'))), `${width}: sticker on the hint`).toBe(false);
       expect(overlaps(s, await rectOf(page.locator('.hero .sub p'))), `${width}: sticker on the lead`).toBe(false);
@@ -199,7 +165,6 @@ test.describe('nothing lies on the text', () => {
     test.skip(!isMobile, 'phones');
     await visit(page, 'uk', '/');
     await waitForIdle(page);
-    // in the print's own layout (its tilt and its pasted-in entrance are transforms): the caption starts below the photo
     const gap = await page.locator('.hero .side .taped').evaluate(t => {
       const cap = t.querySelector<HTMLElement>('.cap')!, img = t.querySelector<HTMLElement>('img')!;
       return cap.offsetTop - (img.offsetTop + img.offsetHeight);

@@ -1,8 +1,3 @@
-/* A stand-in for the Telegram Bot API during e2e runs (started by playwright.config.ts, never in production).
-   POST /bot<token>/sendMessage  → records the message, answers like Telegram; 401 for a wrong token,
-                                   500 when the text contains MOCK_TELEGRAM_DOWN (a broken Telegram).
-   GET  /__sent                  → every message recorded so far, as JSON (the tests look theirs up by text).
-   GET  /__health                → 200 once listening. */
 import { createServer } from 'node:http';
 
 const PORT = Number(process.env.MOCK_TELEGRAM_PORT || 3401);

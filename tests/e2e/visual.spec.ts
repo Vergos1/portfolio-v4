@@ -1,19 +1,3 @@
-/* Visual regression: a full-page picture of every route as the current build draws it, on both projects
-   (desktop 1440×900, mobile 390×844). Every Ukrainian route is covered; English adds the home page and /works,
-   where longer texts are most likely to break the layout.
-   The night theme («Ніч») has its own baselines for one page of every kind (uk-night-*.png).
-   Baselines: __snapshots__/visual.spec.ts/<locale>-<route>-<project>-<platform>.png. Regenerate them only on purpose,
-   after a reviewed visual change: npx playwright test tests/e2e/visual.spec.ts --update-snapshots
-   How a page is made repeatable before the shot:
-   - prefers-reduced-motion: the site skips entrance animations, smooth scroll and scroll-driven motion,
-     so the page shows its final state right away;
-   - the page is on screen (its h1 is visible) and hydrated (the header clock shows the time);
-   - every picture has loaded, lazy ones included (a full-page capture does not scroll, so they would stay blank),
-     the network is idle, the fonts are ready, and one throwaway capture has let srcset settle (settleForFullPageCapture);
-   - what still differs between loads is masked (support/visual.selectors.ts): the clock, the rolling balls,
-     the lab canvases and the lab's frame meter. The Dymo label stack is not: with reduced motion it is a still list, as in the prototype.
-   Tolerance comes from playwright.config.ts (maxDiffPixelRatio 1 %, CSS animations off, caret hidden) and is never raised:
-   if a page cannot be made stable, mask more. Every test also fails on console errors (the `page` fixture). */
 import type { Page } from '@playwright/test';
 import { STATIC_PATHS } from '@/config';
 import { PROJECTS } from '@/content/projects';
@@ -22,15 +6,12 @@ import { visualMasks, visualSel } from './support/visual.selectors';
 import { storeTheme } from './support/theme.helpers';
 
 test.use({ reducedMotion: 'reduce' });
-// a full-page capture of a long page takes seconds; a cold image cache makes the server encode AVIF on first request
 test.describe.configure({ timeout: 90_000 });
 const IDLE = { timeout: 45_000 };
 const SHOT_TIMEOUT = 30_000;
 
 type Route = { route: string; status?: number };
 
-/** Every page of the sitemap (static pages + one case per project), plus the 404 page the footer links to and the
-    «case missing» page of an unknown case. */
 const ROUTES: Record<Locale, Route[]> = {
   uk: [
     ...STATIC_PATHS.map(route => ({ route })),
@@ -41,7 +22,6 @@ const ROUTES: Record<Locale, Route[]> = {
   en: [{ route: '/' }, { route: '/works' }],
 };
 
-/** Snapshot name: uk-home.png, uk-works-tesma.png, en-works.png, uk-night-home.png… */
 const shotName = (locale: Locale | `${Locale}-night`, route: string) => `${locale}-${route === '/' ? 'home' : route.slice(1).replace(/\//g, '-')}.png`;
 
 /**
@@ -73,7 +53,6 @@ async function settleForFullPageCapture(page: Page) {
   await waitForIdle(page, IDLE);
 }
 
-/** The night theme: one page of every kind (home, the wall, a case, about, contact, lab, CV, 404). */
 const NIGHT_ROUTES: Route[] = [
   { route: '/' }, { route: '/works' }, { route: '/works/tesma' }, { route: '/about' }, { route: '/contact' },
   { route: '/lab' }, { route: '/cv' }, { route: '/oops', status: 404 },
@@ -104,17 +83,11 @@ for (const { title, locale, routes, night } of SUITES) {
   });
 }
 
-/* ---------- drawings that move or follow the layout, with reduced motion ----------
-   Found while making the baselines repeatable: the label stack has to stay a still list (it is not masked), and the
-   route of «Як працюю» has to follow the layout when the window changes (both as in the prototype). */
-
-/** Lists of Dymo labels that fall into a box when motion is allowed, by page. */
 const LABEL_STACKS = [
   { route: '/', name: MESSAGES.uk.home.stList },
   { route: '/about', name: MESSAGES.uk.about.stB },
 ];
 
-/** How far (px) the ends of the «Як працюю» route are from the centres of the first and the last step circle. */
 async function routeMiss(page: Page): Promise<number> {
   const centres = await visualSel.processCircles(page).evaluateAll(circles => circles.map(c => {
     const r = c.getBoundingClientRect();
@@ -136,7 +109,6 @@ test.describe('visual (reduced motion)', () => {
       await visit(page, 'uk', route);
       await waitForIdle(page, IDLE);
       const labels = page.getByRole('list', { name, exact: true });
-      // the stack is found, so a still list cannot pass by measuring nothing
       await expect(labels.getByRole('listitem').first(), 'the stack is a list of labels').toBeVisible();
       const layout = () => labels.getByRole('listitem').evaluateAll(items => items.map(li => {
         const r = li.getBoundingClientRect(), list = li.parentElement!.getBoundingClientRect();
@@ -144,7 +116,7 @@ test.describe('visual (reduced motion)', () => {
       }));
       const still = await layout();
 
-      await labels.scrollIntoViewIfNeeded(); // a visitor scrolls down to the stack
+      await labels.scrollIntoViewIfNeeded();
       await page.waitForTimeout(1_500); // a still list must not move; falling labels have moved by then
       expect(await layout(), 'label positions inside the stack').toEqual(still);
     });
@@ -157,7 +129,7 @@ test.describe('visual (reduced motion)', () => {
     expect(await routeMiss(page), message('as the page is laid out')).toBeLessThan(2);
 
     const { width, height } = page.viewportSize()!;
-    await page.setViewportSize({ width: height, height: width }); // a phone turned to landscape, a desktop window made narrow
+    await page.setViewportSize({ width: height, height: width });
     await expect.poll(() => routeMiss(page), { message: message('turned') }).toBeLessThan(2);
     await page.setViewportSize({ width, height });
     await expect.poll(() => routeMiss(page), { message: message('turned back') }).toBeLessThan(2);

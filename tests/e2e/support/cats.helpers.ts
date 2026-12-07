@@ -1,24 +1,13 @@
-/* Helpers for cats.spec.ts: what a visitor sees of the cats (pictures, toasts, the shower, the clipboard)
-   and the input the shared fixtures do not cover (Ukrainian keyboard, held scripts).
-   The one hook only this spec needs (a contact's copy button) lives in `catsSel`; hooks shared with other specs
-   (the 404 cut-out, the About placeholder card…) are in `sel` (selectors.ts). */
 import type { Locator, Page, Request } from '@playwright/test';
 import { KONAMI, RAIN_COUNT } from '@/constants';
 import { expect, memeOf, waitForIdle, type CatsMode } from './fixtures';
 import { sel } from './selectors';
 
-/* ---------- hooks ---------- */
-
 export const catsSel = {
-  /** Copy button of one contact line: the nearest block around the contact text that holds a button. */
-  /** A copy button is named by its word and what it copies: «Копіювати hello@…», «Скопійовано hello@…». */
   copyButton: (scope: Page | Locator, contact: string, name: string) =>
     scope.getByText(contact, { exact: true }).locator('xpath=ancestor::*[.//button][1]').getByRole('button', { name: `${name} ${contact}`, exact: true }),
 };
 
-/* ---------- pictures ---------- */
-
-/** Meme ids of every cat picture a visitor can see right now (rendered, not hidden, not transparent), in page order. */
 export async function visibleCats(page: Page): Promise<string[]> {
   const urls = await page.evaluate(() => [...document.images]
     .filter(img => img.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
@@ -28,10 +17,6 @@ export async function visibleCats(page: Page): Promise<string[]> {
 
 export type MemeRequest = { afterLoad: boolean; finished: boolean };
 
-/**
- * From now on (call it before visit()), records every request for one meme: whether the page had already fired its
- * load event when the request went out, and whether it has finished loading. The returned function reads the list.
- */
 export function watchMemeRequests(page: Page, cat: string): () => MemeRequest[] {
   const seen = new Map<Request, MemeRequest>();
   let loaded = false;
@@ -41,14 +26,8 @@ export function watchMemeRequests(page: Page, cat: string): () => MemeRequest[] 
   return () => [...seen.values()].map(entry => ({ ...entry }));
 }
 
-/* ---------- toast and shower ---------- */
-
 export type ToastView = { text: string; picture: { cat: string | null; loaded: boolean } | null };
 
-/**
- * The toast sticker on screen right now, or null: its text and its picture if one is shown.
- * One snapshot, so text and picture always belong to the same toast. `loaded: false` = a broken picture.
- */
 export async function toastNow(page: Page): Promise<ToastView | null> {
   const raw = await sel.toast(page).evaluateAll(([box]) => {
     const text = box?.textContent?.trim();
@@ -59,7 +38,6 @@ export async function toastNow(page: Page): Promise<ToastView | null> {
   return raw && { text: raw.text, picture: raw.picture && { cat: memeOf(raw.picture.url), loaded: raw.picture.loaded } };
 }
 
-/** Cats of the running shower: their meme ids, how many pictures have loaded and how many are on screen. */
 export async function showerNow(page: Page): Promise<{ cats: string[]; loaded: number; onScreen: number }> {
   const imgs = await sel.catRain(page).evaluateAll(els => (els as HTMLImageElement[]).map(img => {
     const r = img.getBoundingClientRect();
@@ -72,25 +50,16 @@ export async function showerNow(page: Page): Promise<{ cats: string[]; loaded: n
   return { cats: imgs.map(i => memeOf(i.url) ?? i.url), loaded: imgs.filter(i => i.loaded).length, onScreen: imgs.filter(i => i.onScreen).length };
 }
 
-/** How many cats one shower drops for this visitor: more with a mouse, fewer on a touch screen. */
 export async function showerSize(page: Page): Promise<number> {
   const fine = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
   return RAIN_COUNT[fine ? 'fine' : 'touch'];
 }
 
-/* ---------- keyboard, clipboard, scripts ---------- */
-
-/* Physical keys of the standard Ukrainian (ЙЦУКЕН) layout for the letters of the cat words. */
 const UK_KEYS: Partial<Record<string, { code: string; keyCode: number }>> = {
   к: { code: 'KeyR', keyCode: 82 }, і: { code: 'KeyS', keyCode: 83 }, т: { code: 'KeyN', keyCode: 78 }, и: { code: 'KeyB', keyCode: 66 },
 };
 const ASCII = /^[\x20-\x7e]$/;
 
-/**
- * Type text key by key like a visitor: keydown, input and keyup for every character, into whatever has focus.
- * Playwright's keyboard knows only the US layout and sends a bare `input` event (no keydown) for other
- * characters, so non-ASCII letters are pressed through the Chrome DevTools Protocol, as a Ukrainian layout would.
- */
 export async function typeKeys(page: Page, text: string): Promise<void> {
   const cdp = [...text].some(ch => !ASCII.test(ch)) ? await page.context().newCDPSession(page) : null;
   try {
@@ -117,7 +86,7 @@ export async function tapQuickly(page: Page, { x, y }: { x: number; y: number },
     const sent: Promise<unknown>[] = [];
     for (let i = 0; i < times; i++) {
       sent.push(cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }));
-      sent.push(cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })); // touchEnd carries no points
+      sent.push(cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }));
     }
     await Promise.all(sent);
   } finally {
@@ -125,39 +94,27 @@ export async function tapQuickly(page: Page, { x, y }: { x: number; y: number },
   }
 }
 
-/**
- * Flip the «котики» switch from the keyboard (focus + Enter) until it reports `mode`: setCats() of the
- * fixtures, keyboard edition. A key press does not wait for the page to stop moving, which a mouse click
- * does: on a busy machine the mobile emulation (DPR 3) can go seconds without a frame, and falling cats
- * may lie over the switch.
- */
 export async function pressCatsSwitch(page: Page, mode: CatsMode): Promise<void> {
   const want = mode === 'on';
-  await waitForIdle(page); // hydrated, so the key press is handled
+  await waitForIdle(page);
   await expect(async () => {
     if ((await sel.catsToggle(page, true).count() > 0) !== want) await sel.catsToggle(page).press('Enter');
     await expect(sel.catsToggle(page, want)).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
 }
 
-/** ↑ ↑ ↓ ↓ ← → ← → B A */
 export async function pressKonami(page: Page): Promise<void> {
   for (const key of KONAMI) await page.keyboard.press(key);
 }
 
-/** What a paste would insert right now (needs the clipboard-read permission). */
 export const clipboardText = (page: Page): Promise<string> => page.evaluate(() => navigator.clipboard.readText());
 
-/**
- * Hold every script request until the returned `release()`: the page as a visitor sees it before any
- * of its JavaScript runs (server HTML, CSS and inline head scripts only).
- */
 export async function holdScripts(page: Page): Promise<() => void> {
   let release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });
   await page.route('**/*', async route => {
     if (route.request().resourceType() === 'script') await gate;
-    try { await route.fallback(); } catch { /* the page closed while the script was held */ }
+    try { await route.fallback(); } catch { }
   });
   return release;
 }

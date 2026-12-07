@@ -1,16 +1,3 @@
-/* The case page as a template that takes any amount of material (prototype case.html?media=N&text=short|long).
-   The templates are one real case (Тесьма) with 0…6 pictures and short or long text, served by the e2e-only route
-   /test-fixtures/case/<id> (src/content/case-fixtures.ts; it answers only with CASE_FIXTURES=1, which
-   playwright.config.ts gives the server). They are drawn by the same CaseView as /works/<slug>, so a template that
-   holds here holds for any project with that much material.
-   - every template at 320, 390, 768, 1440 and 2560: no horizontal scroll, the prints do not overlap one another or run
-     off the sheet, the cover (or the typographic poster without pictures) sits beside the facts without touching them,
-     the right number of prints, sections and results;
-   - each print asks for an image about as wide as it is drawn, the viewer for the full picture at quality 90;
-   - the viewer: opens from a print with the keyboard, focus moves in and back, ← → go round, Esc closes, the page
-     under it does not move, a swipe turns the picture on touch, one picture has no arrows, no print-in with reduced
-     motion;
-   - axe: no serious or critical violation, day and night, the viewer closed and open. */
 import type { Locator, Page } from '@playwright/test';
 import { caseFixture } from '@/content/case-fixtures';
 import { IMG_Q_SHOT } from '@/constants';
@@ -21,7 +8,6 @@ test.describe.configure({ timeout: 120_000 });
 
 const T = MESSAGES.uk.case;
 const route = (id: string) => `/test-fixtures/case/${id}`;
-/** Templates checked for layout: every count of pictures, short and long text. */
 const LAYOUT_IDS = ['m0-short', 'm1', 'm2', 'm3-long', 'm4-long', 'm5', 'm6-short'];
 const WIDTHS = [320, 390, 768, 1440, 2560];
 
@@ -29,7 +15,6 @@ type Box = { x: number; y: number; w: number; h: number };
 const boxes = (l: Locator) => l.evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height }; }));
 const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
-/** The `w` an optimised image was asked for (next/image: /_next/image?url=…&w=…&q=…). */
 const askedFor = (img: Locator) => img.evaluate((el: HTMLImageElement) => {
   const u = new URL(el.currentSrc, location.href);
   return { w: Number(u.searchParams.get('w')), q: Number(u.searchParams.get('q')), drawn: el.getBoundingClientRect().width, dpr: devicePixelRatio };
@@ -37,7 +22,7 @@ const askedFor = (img: Locator) => img.evaluate((el: HTMLImageElement) => {
 
 test.describe('templates: layout at every width', () => {
   test.skip(({ isMobile }) => isMobile, 'the widths are set by the test: one pass is enough');
-  test.use({ reducedMotion: 'reduce' }); // geometry of the final state, no entrance offsets
+  test.use({ reducedMotion: 'reduce' });
 
   for (const id of LAYOUT_IDS) {
     test(`${id}: nothing overlaps or runs off, the counts match the material`, async ({ page }) => {
@@ -49,7 +34,6 @@ test.describe('templates: layout at every width', () => {
         const at = `${id} at ${width}px`;
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${at}: horizontal scroll`).toBeLessThanOrEqual(0);
 
-        // the cover print, or the typographic poster with its main result when there is no picture at all
         const front = page.locator('#cprint');
         if (f.p.cover) await expect(front, at).not.toHaveClass(/poster/);
         else await expect(front.getByText(f.p.result.big, { exact: true }), `${at}: the poster`).toBeVisible();
@@ -59,7 +43,6 @@ test.describe('templates: layout at every width', () => {
         const [print] = await boxes(front);
         expect(print.x >= cover.x - 1 && print.x + print.w <= cover.x + cover.w + 1, `${at}: the cover print inside its column`).toBe(true);
 
-        // the collage: as many prints as the material, none on top of another, none off the sheet
         const sheet = page.locator('.proofs');
         await expect(page.locator('.proofs .tile'), at).toHaveCount(prints);
         await expect(page.getByRole('region', { name: new RegExp(`^${T.sA}\\s+${T.sB}$`, 'i') }), at).toHaveCount(prints ? 1 : 0);
@@ -72,11 +55,9 @@ test.describe('templates: layout at every width', () => {
           }
         }
 
-        // the reading spine runs as long as the text: every point, one result or two
         await expect(page.locator('#cdid li'), at).toHaveCount(f.p.did.length);
         await expect(page.locator('#cres .gv'), at).toHaveCount(f.p.result2 ? 5 : 4);
         await expect(page.locator('main blockquote'), at).toHaveCount(f.p.quote ? 1 : 0);
-        // section numbers follow the sections that are there
         await expect(page.locator('main .sh .no'), at).toHaveText(['01', '02', '03', ...(prints ? ['04'] : [])]);
       }
     });
@@ -91,7 +72,6 @@ test.describe('pictures ask for the size they are drawn at', () => {
       await img.scrollIntoViewIfNeeded();
       await expect(img).toHaveJSProperty('complete', true);
       const a = await askedFor(img);
-      // the next width in the srcset above what is needed, never one far above it
       expect(a.w, `a print drawn ${Math.round(a.drawn)} px wide at ×${a.dpr}`).toBeLessThanOrEqual(Math.max(640, a.drawn * a.dpr * 1.8));
     }
     await page.locator('.proofs .tile').nth(1).getByRole('button').click();
@@ -103,7 +83,6 @@ test.describe('pictures ask for the size they are drawn at', () => {
   });
 });
 
-/** The print button that opens picture `k` of the collage. */
 const printButton = (page: Page, k: number) => page.locator('.proofs .tile').nth(k).getByRole('button');
 const dialog = (page: Page) => page.getByRole('dialog');
 const caption = (page: Page) => page.locator('dialog.viewer .vw-cap');
@@ -111,10 +90,10 @@ const mainBox = (page: Page) => page.locator('main').evaluate(el => { const r = 
 
 test.describe('the viewer', () => {
   test('keyboard: opens from a print, focus in and back, arrows go round, Esc closes, the page stays put', async ({ page }) => {
-    const f = caseFixture('uk', 'm4')!; // cover, film, two screens
+    const f = caseFixture('uk', 'm4')!;
     await visit(page, 'uk', route('m4'));
     await waitForIdle(page);
-    const open = printButton(page, 1); // the first screen (the film is print 0)
+    const open = printButton(page, 1);
     await open.scrollIntoViewIfNeeded();
     const before = await mainBox(page);
     await open.focus();
@@ -131,7 +110,7 @@ test.describe('the viewer', () => {
 
     await page.keyboard.press('ArrowRight');
     await expect(caption(page)).toHaveText(cap(2));
-    await page.keyboard.press('ArrowRight'); // round the end, to the cover
+    await page.keyboard.press('ArrowRight');
     await expect(caption(page)).toHaveText(`${f.p.title}: ${T.capCover}`);
     await page.keyboard.press('ArrowLeft');
     await expect(caption(page)).toHaveText(cap(2));
@@ -157,7 +136,7 @@ test.describe('the viewer', () => {
     await waitForIdle(page);
     await page.locator('#cprint').getByRole('button', { name: T.openCover }).click();
     await expect(dialog(page)).toBeVisible();
-    await expect(dialog(page).getByRole('button', { name: T.vNext })).toHaveCount(0); // hidden
+    await expect(dialog(page).getByRole('button', { name: T.vNext })).toHaveCount(0);
     const text = await caption(page).textContent();
     await page.keyboard.press('ArrowRight');
     await expect(caption(page)).toHaveText(text!);
@@ -181,7 +160,7 @@ test.describe('the viewer', () => {
     await expect(caption(page)).toHaveText(`${f.p.title}: ${T.capShot.replace('{n}', '2').replace('{m}', '2')}`);
     await swipe(120);
     await expect(caption(page)).toHaveText(`${f.p.title}: ${T.capShot.replace('{n}', '1').replace('{m}', '2')}`);
-    await swipe(20); // too short: nothing
+    await swipe(20);
     await expect(caption(page)).toHaveText(`${f.p.title}: ${T.capShot.replace('{n}', '1').replace('{m}', '2')}`);
   });
 
@@ -199,9 +178,6 @@ test.describe('the viewer', () => {
   });
 });
 
-/* ---------- closing: the print drops away and the table fades, every way out ---------- */
-
-/** Records the dialog's opacity on every frame from now on; the result says whether it passed through in-between values. */
 const recordClose = (page: Page) => page.evaluate(() => {
   const w = window as unknown as { __closeOps: number[] };
   w.__closeOps = [];
@@ -227,7 +203,6 @@ test.describe('the viewer closes like it opens', () => {
       const open = printButton(page, 0);
       await open.click();
       await expect(dialog(page)).toBeVisible();
-      // the print has landed: the close starts from a still table
       await expect.poll(() => page.locator('dialog.viewer .vw-print').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
       await recordClose(page);
       await closeBy(page);
@@ -247,7 +222,6 @@ test.describe('the viewer closes like it opens', () => {
     await dialog(page).getByRole('button', { name: T.vClose }).click();
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toHaveCount(0);
-    // open again: a full, opaque table
     await printButton(page, 1).click();
     await expect(dialog(page)).toBeVisible();
     await expect.poll(() => page.locator('dialog.viewer').evaluate(el => getComputedStyle(el).opacity)).toBe('1');
@@ -269,9 +243,6 @@ test.describe('the viewer closes like it opens', () => {
   });
 });
 
-/* ---------- the film's player ---------- */
-
-/** WCAG contrast of two rgb() colours. */
 const contrast = (a: string, b: string) => {
   const lum = (c: string) => {
     const [r, g, bl] = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map(v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
@@ -283,7 +254,6 @@ const contrast = (a: string, b: string) => {
 
 test.describe('the film player', () => {
   const T2 = T;
-  /** Opens the film (print 0 of the template with a film) and waits until it plays. */
   const openFilm = async (page: Page) => {
     await visit(page, 'uk', route('m4'));
     await waitForIdle(page);
@@ -304,7 +274,7 @@ test.describe('the film player', () => {
     await v.click();
     await expect.poll(() => v.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
     await expect(strip(page).getByRole('button', { name: T2.fPause, exact: true })).toBeVisible();
-    await expect(strip(page).getByRole('button', { name: T2.fMute })).toHaveCount(0); // the Ionov film has no sound track
+    await expect(strip(page).getByRole('button', { name: T2.fMute })).toHaveCount(0);
   });
 
   test('keyboard: Tab reaches every control, Space toggles, ← → on the seek bar seek 5 s and leave the picture', async ({ page }) => {

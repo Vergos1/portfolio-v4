@@ -1,14 +1,3 @@
-/* The press «Відбиток»: the first-load preloader and the page transitions, on desktop and on mobile.
-   - first page of a session: the sheet is up from the first paint, prints the masthead, and the stamp shows the measured
-     time only when it was 1.5 s or less (and nothing above); any input skips it; a later load in the session has none;
-   - a plain same-tab link to another page goes through the sheet (one push, focus at the top of the new page); modifier
-     clicks, new tabs, downloads, mailto/tel, external, in-page and data-press="off" links and open dialogs keep their
-     own behaviour and the overlay never moves;
-   - back/forward never shows a sheet; the language switch keeps the overlay node, the scroll position and focus;
-     «next project» prints on orange stock along x; the footer's broken link arrives as a misprint; a slow page gets
-     «друкую…», a status, the cat sticker, the cap and the corner cat;
-   - reduced motion: no sheet at all; JavaScript off: no overlay, nothing blocks; no horizontal scroll at 390.
-   Timings come from the press:* events. Every test also fails on console errors (the `page` fixture). */
 import type { Page } from '@playwright/test';
 import { PROJECTS } from '@/content/projects';
 import { PRESS_T } from '@/constants';
@@ -33,7 +22,6 @@ const contactLink = (page: Page, locale: Locale) =>
 
 test.beforeEach(async ({ page }) => { await recordPress(page); });
 
-/* ---------- the preloader ---------- */
 test.describe('preloader (fresh session)', () => {
   test.use({ pressFresh: true });
 
@@ -42,11 +30,9 @@ test.describe('preloader (fresh session)', () => {
       await visit(page, locale, '/works');
       await skipIfBootedLate(page);
       await waitPressIdle(page);
-      // the boot script mounts it already in data-state=boot; from there it registers, drops and goes idle
       const states = await pressStates(page), ev = await pressEvents(page);
       const ready = ev.find(e => e.n === 'ready');
       expect(ready, 'press:ready').toBeTruthy();
-      // registered when the first screen was ready; a first screen later than the cap drops out of register instead
       const registers = ready!.R! <= PRESS_T.CAP - PRESS_T.SNAP_BOOT;
       expect(states, JSON.stringify(ev)).toEqual(expect.arrayContaining(registers ? ['snap', 'drop', 'idle'] : ['drop', 'idle']));
       const stamped = ev.some(e => e.n === 'stamp');
@@ -55,11 +41,9 @@ test.describe('preloader (fresh session)', () => {
       if (stamped) {
         const stampEv = ev.find(e => e.n === 'stamp')!;
         expect(stampEv.v).toBe(ready!.v);
-        // the drop is scheduled R + 500 ms (the timers report a little late under load, never early)
         const reveal = ev.find(e => e.n === 'reveal')!;
         expect(reveal.t - ready!.R!, 'drop 500 ms after the register with a stamp').toBeGreaterThanOrEqual(PRESS_T.DROP_BOOT_STAMP - 5);
       }
-      // the page underneath is the real page, usable once the sheet is gone
       await expect(pressSel.frame(page)).toBeHidden();
       await expect(page.locator('main')).toBeVisible();
     });
@@ -117,7 +101,6 @@ test.describe('without JavaScript', () => {
   });
 });
 
-/* ---------- transitions ---------- */
 test.describe('transitions', () => {
   for (const locale of LOCALES) {
     test(`a nav link goes through the sheet: one push, the new page at the top, focus before «skip» (${locale})`, async ({ page }) => {
@@ -144,7 +127,6 @@ test.describe('transitions', () => {
   test('links that are not a same-tab page change keep their own behaviour', async ({ page }) => {
     await visit(page, 'uk', '/works');
     await waitForIdle(page);
-    // test links next to the real ones; a later listener records whether the press took the click, then stops it
     await page.evaluate(() => {
       const main = document.getElementById('main')!, box = document.createElement('div');
       box.id = 'e2e-links';
@@ -164,13 +146,11 @@ test.describe('transitions', () => {
     });
     await clearPress(page);
     for (const id of ['blank', 'download', 'mail', 'tel', 'ext', 'anchor', 'self', 'off']) await page.locator(`#e2e-${id}`).click();
-    // modifier and middle clicks on a real nav link
-    const real = page.locator('#e2e-off'); // same target as a real link, but a plain page link: tested with modifiers
+    const real = page.locator('#e2e-off');
     await real.evaluate(a => a.removeAttribute('data-press'));
     await real.click({ modifiers: ['ControlOrMeta'] });
     await real.click({ modifiers: ['Shift'] });
     await real.click({ button: 'middle' });
-    // an open dialog
     await page.evaluate(() => { const d = document.createElement('dialog'); d.id = 'e2e-dialog'; document.body.append(d); d.show(); });
     await real.click();
     await page.evaluate(() => document.getElementById('e2e-dialog')?.remove());
@@ -201,14 +181,12 @@ test.describe('transitions', () => {
     await page.evaluate(() => { (document.querySelector('zine-press') as unknown as { __e2e: number }).__e2e = 1; scrollTo(0, 1200); });
     await page.waitForFunction(() => Math.abs(scrollY - 1200) < 2);
     await clearPress(page);
-    // the header slides away while scrolling down: activate the link the way a keyboard user does
     await page.locator('.lang a[hreflang="en"]').evaluate((a: HTMLElement) => a.click());
     await expect(page).toHaveURL(path('en', '/works'));
     await waitPressIdle(page);
     expect(await page.evaluate(() => (document.querySelector('zine-press') as unknown as { __e2e?: number }).__e2e)).toBe(1);
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     expect(await page.evaluate(() => scrollY)).toBeGreaterThanOrEqual(0.8 * Math.min(1200, max));
-    // the new language link, where it is on screen; on a phone it waits in the closed menu: then the top of the page
     const enLink = page.locator('.lang a[hreflang="en"]');
     await expect(await enLink.isVisible() ? enLink : pressSel.top(page)).toBeFocused();
     expect((await pressEvents(page)).filter(e => e.n === 'push')).toHaveLength(1);
@@ -251,7 +229,6 @@ test.describe('transitions', () => {
 
   test('a slow page: «друкую…», a status, the cat sticker, the cap, and the corner cat until it arrives', async ({ page, isMobile }) => {
     test.skip(isMobile, 'timing of the slow state, checked once');
-    // every RSC request for the next page (its prefetches too) answers 2 s after the cap
     const LATE = PRESS_T.NAV_CAP + 2_000;
     await page.route(url => url.pathname === '/contact' && url.searchParams.has('_rsc'), async route => {
       await new Promise(r => setTimeout(r, LATE));
@@ -265,16 +242,13 @@ test.describe('transitions', () => {
     await expect(pressSel.slug(page)).toHaveText(MESSAGES.uk.press.printing, { timeout: 1_500 });
     await expect(pressSel.status(page)).toHaveText(MESSAGES.uk.press.loading.replace('{label}', MESSAGES.uk.press.labels.contact), { timeout: 1_500 });
     await expect(pressSel.sticker(page).locator('.loadcat')).toBeVisible({ timeout: 1_500 });
-    // the cap: the old page is usable again, the cat goes to the corner
     await expect(pressSel.overlay(page)).toHaveAttribute('data-state', 'idle', { timeout: PRESS_T.NAV_CAP });
     await expect(pressSel.cornerCat(page)).toBeVisible();
     await expect(pressSel.status(page)).toHaveText('');
-    // the late arrival: no sheet, the corner cat leaves
     await expect(page).toHaveURL(path('uk', '/contact'), { timeout: LATE + 2_000 });
     await expect(pressSel.cornerCat(page)).toHaveCount(0, { timeout: 2_000 });
   });
 
-  // the sticker is a light card of its own: its text takes the sheet's ink, not the page's (light at night)
   for (const theme of ['light', 'dark'] as const) {
     test(`the slow-page cat sticker is readable on the orange stock (${theme} theme)`, async ({ page, isMobile }) => {
       test.skip(isMobile, 'colours, checked once');

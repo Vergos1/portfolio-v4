@@ -1,12 +1,5 @@
-/* Helpers for a11y-interaction.spec.ts: contrast where axe cannot measure it (placeholder text, text under a layer
-   that lets clicks through), worked out from the colours the browser computes. */
 import type { Locator } from '@playwright/test';
 
-/**
- * Contrast ratio (WCAG 2.x relative luminance) of the text of `target`, or of its ::placeholder, against the colour
- * under it: the backgrounds of the element and its ancestors, laid over each other up to the first opaque one
- * (white if none is). For text on flat colour only: pictures and gradients under the text are not taken into account.
- */
 export const textContrast = (target: Locator, pseudo?: '::placeholder'): Promise<number> =>
   target.evaluate((el, pseudo) => {
     type Rgba = [number, number, number, number];
@@ -25,7 +18,7 @@ export const textContrast = (target: Locator, pseudo?: '::placeholder'): Promise
     bg = over(bg, [255, 255, 255, 1]);
     const text = getComputedStyle(el, pseudo ?? null);
     const fgRaw = parse(text.color);
-    const fade = pseudo ? Number(text.opacity || 1) : 1; // a placeholder can be faded on its own (Firefox does by default)
+    const fade = pseudo ? Number(text.opacity || 1) : 1;
     const fg = over([fgRaw[0], fgRaw[1], fgRaw[2], fgRaw[3] * fade], bg);
     const luminance = ([r, g, b]: Rgba) => {
       const lin = (c: number) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };

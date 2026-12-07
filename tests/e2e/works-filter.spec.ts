@@ -1,12 +1,3 @@
-/* The filter of «Роботи», frame by frame, in both languages, on desktop and on mobile:
-   - after each filter the cards sit in the slots of the new layout (works-wall.layout.ts), fully shown, with no styles
-     left over from the animation, and the counter and the pressed button match;
-   - while the cards glide: the ones that stay never pile up on each other, new ones come in near their own row, the
-     wall never gets shorter than both its old and its new height, the leaving ones are still shown at first but take
-     no clicks or taps, and no card ever flashes back to full opacity on its way out;
-   - quick clicks, a click while the first prints are still being taped on, a click deep down the wall, the NDA stamp;
-   - under reduced motion the new layout is there on the next frame;
-   - no horizontal scroll at any moment. */
 import type { Page } from '@playwright/test';
 import { PROJECTS } from '@/content/projects';
 import { test, expect, LOCALES, MESSAGES, path, visit, waitForIdle, sel, type Locale } from './support/fixtures';
@@ -17,14 +8,12 @@ test.describe.configure({ timeout: 90_000 });
 const USED = [...new Set(PROJECTS.map(p => p.type))];
 const shownFor = (f: Filter) => PROJECTS.filter(p => f === 'all' || p.type === f).map(p => p.slug);
 const pad = (n: number) => String(n).padStart(2, '0');
-/** A frame of the recording counts as «the start» of a press for this long (ms). */
 const FIRST_FRAMES = 100;
 
-/** Open «Роботи», wait until it is hydrated and quiet, and put the filter bar near the top of the screen. */
 async function open(page: Page, locale: Locale) {
   await visit(page, locale, '/works');
   await waitForIdle(page, { timeout: 45_000 });
-  await expect(sel.clock(page)).toHaveText(/\d\d:\d\d$/); // the clock only ticks after hydration
+  await expect(sel.clock(page)).toHaveText(/\d\d:\d\d$/);
   await page.evaluate(() => {
     const bar = document.querySelector('.wbar')!;
     window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 100, behavior: 'instant' });
@@ -32,7 +21,6 @@ async function open(page: Page, locale: Locale) {
   await waitForIdle(page);
 }
 
-/** The settled wall shows exactly the cards of `f`, in their slots, fully shown, with clean styles, counted and pressed. */
 async function expectLayout(page: Page, f: Filter) {
   await settled(page);
   const want = shownFor(f);
@@ -53,12 +41,11 @@ async function expectLayout(page: Page, f: Filter) {
   await expect(page.locator('.filters button[aria-pressed="true"]')).toHaveCount(1);
 }
 
-/** Frame-by-frame checks of one press: `before` and `after` are the cards on the wall before and after it. */
 function expectSmooth(frames: Frame[], before: string[], after: string[], label: string) {
   const leaving = before.filter(s => !after.includes(s)), entering = after.filter(s => !before.includes(s));
   const h0 = frames[0].wallH, h1 = frames[frames.length - 1].wallH, final = frames[frames.length - 1];
   const finalY = new Map(final.cards.map(c => [c.slug, c.y + c.h / 2]));
-  const pressed = frames[1].t; // frame 0 is the wall before the press, frame 1 the first one after it
+  const pressed = frames[1].t;
   for (let i = 0; i < frames.length; i++) {
     const f = frames[i], prev = frames[i - 1];
     const at = `${label}, ${f.t} ms`;
@@ -118,9 +105,6 @@ for (const locale of LOCALES) {
     });
 
     test('a click while the first prints are being taped on hands them over smoothly', async ({ page }) => {
-      // the first prints are taped on as the wall comes out from under the press sheet: arrive through a page transition,
-      // with the wall's motion code already in (the first visit fetched it). A full load with no sheet keeps its first
-      // screen as it is (motion-lifecycle.spec.ts), so it has nothing to hand over
       const footerLink = (name: string) => page.getByRole('contentinfo').getByRole('link', { name, exact: true });
       await visit(page, locale, '/works');
       await waitForIdle(page);

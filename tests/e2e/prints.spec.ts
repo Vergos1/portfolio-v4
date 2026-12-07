@@ -1,15 +1,8 @@
-/* Taped prints on the home page keep the hover lift the stylesheet gives them (.taped:hover in globals.css, 1:1 with
-   design/prototype/assets/site.css: 4 px left and 8 px up, with a longer shadow) after they have flown in.
-   GSAP writes translate/rotate/scale: none inline on everything it moves, and inline beats the stylesheet: before the
-   fix the prints stayed put under the mouse (the same flaw that kept the header from sliding away).
-   A mouse is needed for hover, so the phone project skips these. Every test also passes the console guard. */
 import type { Locator } from '@playwright/test';
 import { test, expect, LOCALES, MESSAGES, sel, visit } from './support/fixtures';
 
-// GSAP intro, smooth scrolling and a hover transition on a machine shared with other browsers
 test.describe.configure({ timeout: 60_000 });
 
-/** .taped:hover { translate: -4px -8px } */
 const LIFT = { x: -4, y: -8 };
 
 type Point = { x: number; y: number };
@@ -30,7 +23,6 @@ async function restingAt(print: Locator, reads = 6): Promise<Point> {
   return last!;
 }
 
-/** How far the print is from `from` now, in whole px. */
 const offsetFrom = async (print: Locator, from: Point): Promise<Point | null> => {
   const b = await print.boundingBox();
   return b && { x: Math.round(b.x - from.x), y: Math.round(b.y - from.y) };
@@ -44,10 +36,8 @@ test.describe('taped prints on the home page', () => {
     for (const [where, caption] of [['the hero', m.capHero], ['«about»', m.capAb1]] as const) {
       test(`the print in ${where} lifts under the mouse and settles back (${locale})`, async ({ page }) => {
         await visit(page, locale, '/');
-        // hydrated: the intro has started (until then the server-drawn print sits still where it will land)
         await expect(sel.clock(page)).toHaveText(/\d\d:\d\d$/, { timeout: 20_000 });
         const print = page.getByRole('figure', { name: caption, exact: true });
-        // in the middle of the window, so its entrance has been triggered; then it has landed
         await print.evaluate(el => el.scrollIntoView({ block: 'center' }));
         await expect(print).toHaveCSS('opacity', '1', { timeout: 20_000 });
         const rest = await restingAt(print);

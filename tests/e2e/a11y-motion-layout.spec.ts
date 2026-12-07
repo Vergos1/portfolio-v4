@@ -1,14 +1,3 @@
-/* Accessibility, motion and layout: every page, both languages, a desktop and a phone.
-   - axe, WCAG 2.1 A/AA: no serious or critical violation, with the cats on and off. Known bugs (A11Y_BUGS in the
-     helpers) are left out of the page scans and pinned by their own tests marked test.fail: the suite stays green,
-     the bugs stay visible, and any new violation on the same page still fails.
-   - The page is never wider than the window: 1440 and 768 px on the desktop, 390 px on the phone.
-   - Keyboard: Tab reaches the language switch, the main navigation, the brief form and the cats switch, in page order,
-     each on screen with a visible focus mark (the pixels around it change when it takes focus).
-   - prefers-reduced-motion: content is on screen at once (nothing waits at opacity 0, scaled away or off the page for
-     an animation), nothing moves or fades while scrolling, the rolling balls and the falling labels hold still.
-   Expected texts come from the real messages, the page list from the site config and the project data.
-   Every test also fails on console errors and uncaught page errors (the `page` fixture). */
 import type { Locator, Page } from '@playwright/test';
 import { test, expect, DEFAULT_LOCALE, LOCALES, MESSAGES, sel, setCats } from './support/fixtures';
 import {
@@ -18,13 +7,9 @@ import {
 } from './support/a11y-motion-layout.helpers';
 import { HIDDEN_UNTIL_USED } from './support/a11y-motion-layout.selectors';
 
-// several page loads per test on a machine shared with other browsers: allow time, never retries
 test.describe.configure({ timeout: 90_000 });
 
-/* ---------- axe ---------- */
-
 test.describe('axe, WCAG 2.1 A/AA', () => {
-  // axe judges the final state: with reduced motion everything is in place at once (a half-faded element would be misjudged)
   test.use({ reducedMotion: 'reduce' });
 
   for (const locale of LOCALES) {
@@ -65,26 +50,20 @@ test.describe('axe, WCAG 2.1 A/AA', () => {
   });
 });
 
-/* ---------- layout ---------- */
-
 test.describe('no horizontal overflow', () => {
   for (const locale of LOCALES) {
     for (const route of ROUTES) {
       test(`${route} (${locale}) is never wider than the window`, async ({ page, isMobile }) => {
-        // the phone at its own width; the desktop as a wide window and as a tablet-sized one
         const windows = isMobile ? [{ width: 390, height: 844 }] : [{ width: 1440, height: 900 }, { width: 768, height: 1024 }];
         for (const size of windows) {
           await page.setViewportSize(size);
           await open(page, locale, route);
-          // the intro animations settle first: what counts is the page at rest
           await expect.poll(() => horizontalOverflow(page, size.width), { message: `${size.width}px window`, timeout: 10_000 }).toEqual([]);
         }
       });
     }
   }
 });
-
-/* ---------- keyboard ---------- */
 
 test.describe('keyboard', () => {
   for (const locale of LOCALES) {
@@ -96,11 +75,9 @@ test.describe('keyboard', () => {
 
     test(`Tab reaches the language switch, the navigation, the brief and the cats switch, each with a visible focus mark (${locale})`, async ({ page }) => {
       await open(page, locale, '/');
-      // on a phone the language switch waits in the menu (mobile-menu.spec.ts walks it there): «Меню» is the stop
       const langLinks = sel.langSwitch(page).getByRole('link');
       const inHeader = await sel.langSwitch(page).isVisible();
       if (inHeader) await expect(langLinks).toHaveCount(LOCALES.length);
-      // the narrow header keeps only some links; every link a visitor can see must be reachable
       const navLinks = sel.mainNav(page).getByRole('link').filter({ visible: true });
       await expect(navLinks.first()).toBeVisible();
 
@@ -116,7 +93,6 @@ test.describe('keyboard', () => {
         await expectVisibleFocus(page, target, what);
       }
 
-      // the switch works from the keyboard as well
       await expect(sel.catsToggle(page, true)).toBeFocused();
       await page.keyboard.press('Space');
       await expect(sel.catsToggle(page, false)).toBeFocused();
@@ -132,8 +108,6 @@ test.describe('keyboard', () => {
   }
 });
 
-/* ---------- reduced motion ---------- */
-
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
@@ -147,7 +121,6 @@ test.describe('with reduced motion', () => {
     }
   }
 
-  // the motion code does not depend on the language: the default one is enough
   for (const route of STACK_ROUTES) {
     test(`the «Чим РІЖУ» labels on ${route} stay in their rows instead of falling`, async ({ page }) => {
       await open(page, DEFAULT_LOCALE, route);
@@ -165,25 +138,21 @@ test.describe('with reduced motion', () => {
     const balls = sel.rollingBalls(page);
     expect(await balls.count(), 'the balls are on the page').toBeGreaterThan(0);
     for (const ball of await balls.all()) await expect(ball).toBeVisible();
-    // their own roll (inline transforms), not the whole row rolling off below a form (.rolls.away)
     const rolls = () => balls.evaluateAll(els => els.map(el => (el as HTMLElement).style.transform));
     const at = await rolls();
-    await page.evaluate(() => scrollBy(0, innerHeight * 2)); // fast scrolling is what pushes them
+    await page.evaluate(() => scrollBy(0, innerHeight * 2));
     await page.waitForTimeout(1_500);
     expect(await rolls(), 'the balls rolled').toEqual(at);
   });
 });
 
-/* The same measurements see motion when it is allowed, so the reduced-motion checks above cannot pass by measuring nothing. */
 test.describe('with motion allowed (control)', () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('the balls roll when the page scrolls and the «Чим РІЖУ» labels fall into their box', async ({ page, isMobile }) => {
     await open(page, DEFAULT_LOCALE, '/');
-    const balls = isMobile ? null : sel.rollingBalls(page); // phones have no balls
+    const balls = isMobile ? null : sel.rollingBalls(page);
     const ballsAt = balls ? await boxesOf(balls, 'window') : [];
-    // the still rows, measured before any scroll: on a tall screen the stack may already be in view after the wheel
-    // below, and its labels fall (and land) before a later measurement
     const labels = stackLabels(page, DEFAULT_LOCALE);
     const laidOut = await boxesOf(labels);
     await page.mouse.wheel(0, 600);

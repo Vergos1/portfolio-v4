@@ -1,18 +1,9 @@
-/* Helpers for motion-lifecycle.spec.ts: how much of a page is still waiting for its entrance, and how a visitor
-   leaves a page from deep down it. Measured like a visitor sees the page: opacity, clipping and size on screen. */
 import type { Locator, Page } from '@playwright/test';
 import { NAV } from '@/config';
 import { MESSAGES, type Locale } from './fixtures';
 import { NOT_FOUND } from './a11y-motion-layout.helpers';
 import { HIDDEN_UNTIL_USED } from './a11y-motion-layout.selectors';
 
-/**
- * Elements of <main> still waiting for their entrance: invisible (opacity < 0.1 or visibility hidden), clipped away
- * by clip-path or scaled to nothing. Each as a CSS path from <main> (`main > :nth-child(3) > …`), in page order.
- * Without `only`: every such element whose top is below the first screen. With `only` (a path): that element, if it
- * is still waiting. Left out: what is not rendered at all, and what is hidden by design until it is used
- * (HIDDEN_UNTIL_USED: the «sent» stamp, the cursor label, the page shade, the timeline fill, the cats-off stand-ins).
- */
 const waiting = (page: Page, only?: string): Promise<string[]> => page.evaluate(({ byDesign, only }) => {
   const main = document.querySelector('main');
   if (!main) return ['the page has no <main>'];
@@ -49,10 +40,8 @@ const waiting = (page: Page, only?: string): Promise<string[]> => page.evaluate(
     .map(pathOf);
 }, { byDesign: HIDDEN_UNTIL_USED, only });
 
-/** Content below the first screen that waits for the visitor to scroll to it (CSS paths, page order). */
 export const waitingBelowTheFold = (page: Page): Promise<string[]> => waiting(page);
 
-/** Is the element at `path` (from waitingBelowTheFold) still waiting for its entrance? */
 export const stillWaiting = async (page: Page, path: string): Promise<boolean> => (await waiting(page, path)).length > 0;
 
 /**
@@ -73,10 +62,8 @@ export async function steady<T>(page: Page, measure: () => Promise<T>, what: str
 
 export const scrollTop = (page: Page): Promise<number> => page.evaluate(() => Math.round(window.scrollY));
 
-/** Tap on the phone, click with the mouse on the desktop. */
 export const press = (target: Locator, touch: boolean): Promise<void> => (touch ? target.tap() : target.click());
 
-/** The footer «Pages» column: every main page (config NAV), then privacy and the deliberately broken link to the 404. */
 export function footerLinks(locale: Locale): { route: string; name: string }[] {
   const common = MESSAGES[locale].common;
   const label = (key: string) => {

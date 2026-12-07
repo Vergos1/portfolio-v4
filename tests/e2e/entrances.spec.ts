@@ -1,6 +1,3 @@
-/* Scroll entrances whose trigger line sits inside the screen must not show their content first and then hide it to play
-   the entrance (the case «results» cells appeared, vanished and pasted in again). Every frame while the visitor scrolls
-   down, no animated block may go from visible to hidden. */
 import { PROJECTS } from '@/content/projects';
 import { test, expect, visit, waitForIdle } from './support/fixtures';
 

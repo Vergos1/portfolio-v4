@@ -1,14 +1,3 @@
-/* «День / Ніч»: the night theme and its switch.
-   - The switch in the header toggles the theme, keeps it across a reload and a page change, works from the keyboard
-     and shows its focus; the stored choice wins over the system's.
-   - Without a choice the first visit follows prefers-color-scheme, also when the system changes while the page is open.
-   - No flash: the head script sets html[data-theme] before the first paint, with no help from the bundles
-     (they are blocked here), and the switch shows the right button from the first paint too.
-   - The switch fades the page over with a view transition, and never with reduced motion.
-   - The CV prints on white whatever the theme.
-   - axe, WCAG 2.1 A/AA, on every route in both languages in the night theme: no serious or critical violation
-     (the light theme has its own scans in a11y-motion-layout.spec.ts). Both projects: 1440 and 390 px.
-   Every test also fails on console errors, hydration warnings included (the `page` fixture). */
 import { test, expect, sel, showPrefs, visit, waitForIdle, allowConsole, LOCALES, type Locale } from './support/fixtures';
 import { ROUTES, open, seriousViolations, minorViolations } from './support/a11y-motion-layout.helpers';
 import { storeTheme, themeState, rgb, THEME_COLOR } from './support/theme.helpers';
@@ -23,7 +12,7 @@ test.describe('theme switch', () => {
 
   test('toggles the night theme, keeps it across a reload and a page change, and back', async ({ page }) => {
     await visit(page, 'uk', '/');
-    await showPrefs(page); // on a phone the switch waits in the menu
+    await showPrefs(page);
     await expect(sel.themeButton(page, 'light', true), '«День» is pressed on a light system').toBeVisible();
     expect(await themeState(page)).toMatchObject({ ...DAY, stored: null });
 
@@ -37,7 +26,7 @@ test.describe('theme switch', () => {
     await expect(sel.themeButton(page, 'dark', true), 'after a reload').toBeVisible();
     expect(await themeState(page)).toMatchObject(NIGHT);
 
-    await page.keyboard.press('Escape'); // an open menu closes: the footer is reachable again
+    await page.keyboard.press('Escape');
     await page.getByRole('contentinfo').getByRole('link', { name: 'Роботи', exact: true }).click();
     await expect(page).toHaveURL(/\/works$/);
     await showPrefs(page);
@@ -60,12 +49,11 @@ test.describe('theme switch', () => {
     await page.keyboard.press('Enter');
     await expect(sel.themeButton(page, 'dark', true)).toBeVisible();
     await expect.poll(() => themeState(page)).toMatchObject(NIGHT);
-    // the focus mark: a solid outline in the theme's focus colour (lime on black stock)
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Tab');
     await expect(night).toBeFocused();
     const ring = await night.evaluate(el => { const s = getComputedStyle(el); return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor }; });
-    expect(ring).toEqual({ style: 'solid', width: '3px', color: rgb('#CBF02E') }); // the night lime
+    expect(ring).toEqual({ style: 'solid', width: '3px', color: rgb('#CBF02E') });
     await page.keyboard.press('Shift+Tab');
     await expect(sel.themeButton(page, 'light')).toBeFocused();
     await page.keyboard.press('Space');
@@ -76,11 +64,10 @@ test.describe('theme switch', () => {
   // html.memes-off from the head scripts must come back before that layout's first paint
   test('the language switch keeps the night theme and the cats off, from its first frame', async ({ page }) => {
     await storeTheme(page, 'dark');
-    await page.addInitScript(() => { try { localStorage.setItem('memes', 'off'); } catch { /* blocked */ } });
+    await page.addInitScript(() => { try { localStorage.setItem('memes', 'off'); } catch { } });
     await visit(page, 'uk', '/about');
     await waitForIdle(page);
     expect(await themeState(page)).toMatchObject(NIGHT);
-    // every frame from the click on: what the root element carries
     await page.evaluate(() => {
       const w = window as unknown as { __frames: string[] };
       w.__frames = [];
@@ -125,12 +112,10 @@ test.describe('first visit follows the system', () => {
 test.describe('no flash of the wrong theme', () => {
   test('the head script sets the theme before the first paint, without the bundles', async ({ page }) => {
     await storeTheme(page, 'dark');
-    // no JavaScript bundle runs: whatever the page shows comes from the HTML and its inline scripts
     await page.route(/\/_next\/static\/.*\.js(\?|$)/, route => route.abort());
     allowConsole(page, /Failed to load resource|ChunkLoadError|Loading chunk|net::ERR_FAILED/);
     await visit(page, 'uk', '/');
     expect(await themeState(page)).toMatchObject(NIGHT);
-    // (on a phone the switch waits in the closed menu: hidden, but already right)
     await expect(sel.themeButton(page, 'dark', true, { includeHidden: true }), 'the switch shows «Ніч» before hydration').toBeAttached();
     await expect(sel.themeButton(page, 'light', false, { includeHidden: true })).toBeAttached();
   });
@@ -144,7 +129,6 @@ test.describe('no flash of the wrong theme', () => {
 });
 
 test.describe('view transition', () => {
-  /** Counts document.startViewTransition() calls from the first script on. */
   const countTransitions = (page: import('@playwright/test').Page) => page.addInitScript(() => {
     const w = window as Window & { __vt?: number };
     w.__vt = 0;
@@ -187,10 +171,7 @@ test('the CV prints in the day palette in the night theme', async ({ page }) => 
   expect(print).toEqual({ ink: '#000', paper: '#eeeae1', body: 'rgb(255, 255, 255)' });
 });
 
-/* ---------- axe in the night theme ---------- */
-
 test.describe('axe, WCAG 2.1 A/AA, night theme', () => {
-  // axe judges the final state: with reduced motion everything is in place at once
   test.use({ reducedMotion: 'reduce' });
 
   for (const locale of LOCALES as readonly Locale[]) {

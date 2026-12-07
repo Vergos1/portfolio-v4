@@ -1,12 +1,3 @@
-/* Page motion over a page's life, on both projects. The motion code does not depend on the language: Ukrainian only.
-   - A page opened from deep down another one (a client-side navigation from the footer, «next project» at the end of
-     a case) or reloaded halfway down starts at the top, nothing throws (ScrollTrigger used to crash a case page that
-     way), and its scroll-triggered entrances wait below the first screen exactly as on a fresh visit, then play when
-     the visitor scrolls to them. (The case opened from deep down /works: works-cases.spec.ts.)
-   - With reduced motion the same visits show the page from the top with its content on screen at once.
-   - The «Чим РІЖУ» label stack runs Matter.js only while the box is on screen and the tab is visible.
-   - The rings turn by a Web Animation (a scroll only changes its rate); the balls' ticker rests when they do.
-   Every test also fails on console errors and uncaught page errors (the `page` fixture). */
 import type { Locator, Page } from '@playwright/test';
 import { STATIC_PATHS } from '@/config';
 import { PROJECTS } from '@/content/projects';
@@ -18,29 +9,21 @@ import {
 import { HIDDEN_UNTIL_USED } from './support/a11y-motion-layout.selectors';
 import { footerLinks, press, scrollTop, steady, stillWaiting, waitingBelowTheFold } from './support/motion-lifecycle.helpers';
 
-// two page loads and a navigation per test on a machine shared with other browsers: allow time, never retries
 test.describe.configure({ timeout: 90_000 });
 
 const LOCALE = DEFAULT_LOCALE;
 const m = MESSAGES[LOCALE];
-/** Deep enough that the previous page's scroll position lies past most of the next page's triggers. */
 const DEEP = 2_000;
 const caseRoute = (slug: string) => `/works/${slug}`;
-/** A long page to leave from: privacy, or the about page when privacy is where the visitor goes. */
 const sourceFor = (route: string) => (route === '/privacy' ? '/about' : '/privacy');
 const footer = (page: Page) => page.getByRole('contentinfo');
 const title = (page: Page) => page.getByRole('heading', { level: 1 }).first();
 
-/** A fresh visit of `route`, once the entrance that starts by itself is over: what waits below the first screen. */
 async function freshWaiting(page: Page, route: string): Promise<string[]> {
   await open(page, LOCALE, route);
   return steady(page, () => waitingBelowTheFold(page), `${route}: the content waiting for its entrance`);
 }
 
-/**
- * The page has just been opened from deep down another page, or reloaded there: it is at the top, below the first
- * screen exactly what waits on a fresh visit still waits, and the first of it plays once the visitor scrolls to it.
- */
 async function expectEntranceFromTheTop(page: Page, fresh: string[]) {
   await expect(title(page)).toBeVisible();
   await expect.poll(() => scrollTop(page), { message: 'the page starts at the top' }).toBe(0);
@@ -52,7 +35,6 @@ async function expectEntranceFromTheTop(page: Page, fresh: string[]) {
   await expect.poll(() => stillWaiting(page, fresh[0]), { message: `${fresh[0]} plays its entrance when the visitor gets there` }).toBe(false);
 }
 
-/** The visitor scrolls down to a link at the end of a long page: the window is now deep down. */
 async function deepDownTo(page: Page, link: Locator) {
   await link.scrollIntoViewIfNeeded();
   expect(await scrollTop(page), 'the visitor is deep down the page').toBeGreaterThan(DEEP);
@@ -88,7 +70,6 @@ test.describe('a page opened from deep down another one plays its entrance from 
 test.describe('a page reloaded halfway down plays its entrance from the top again', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  // every page with room to scroll; the first and the last case (a case page used to crash here)
   const routes = [...STATIC_PATHS, caseRoute(PROJECTS[0].slug), caseRoute(PROJECTS[PROJECTS.length - 1].slug)];
   for (const route of routes) {
     test(route, async ({ page }) => {
@@ -107,7 +88,6 @@ test.describe('with reduced motion, a page opened from deep down another one', (
 
   for (const { route, name } of footerLinks(LOCALE)) {
     test(`${route} shows its content at once, from the top`, async ({ page, hasTouch }) => {
-      // arriving at the 404 page logs its own 404 (the document and the client router's request for it): expected
       if (route === NOT_FOUND) allowConsole(page, ...LOCALES.map(l => failedResource(path(l, route))));
       await open(page, LOCALE, sourceFor(route));
       const link = footer(page).getByRole('link', { name, exact: true });
@@ -124,11 +104,6 @@ test.describe('with reduced motion, a page opened from deep down another one', (
 test.describe('the «Чим РІЖУ» label stack runs only while a visitor can see it', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  /**
-   * Bring the stack on screen, so its labels start to fall, and three frames later, with the labels still in the air,
-   * take it away from the visitor (`then`). Returns where the labels are two frames after that, once the page has
-   * reacted, after checking they had left their rows.
-   */
   async function dropThen(page: Page, then: 'scroll away' | 'hide the tab') {
     await open(page, LOCALE, '/');
     const labels = stackLabels(page, LOCALE);
@@ -165,14 +140,13 @@ test.describe('the «Чим РІЖУ» label stack runs only while a visitor can
     expect(await driftOver(labels, caught, 1_000), 'px the labels moved in a background tab').toBeLessThanOrEqual(1);
     await page.evaluate(() => {
       const doc = document as unknown as Record<string, unknown>;
-      delete doc.hidden; delete doc.visibilityState; // back to the browser's own (visible) state
+      delete doc.hidden; delete doc.visibilityState;
       document.dispatchEvent(new Event('visibilitychange'));
     });
     await expect.poll(async () => largestShift(caught, await boxesOf(labels)), { message: 'the labels fall on' }).toBeGreaterThan(5);
   });
 });
 
-/* Scroll velocity (lib/scroll-motion): the rings turn on the compositor and the balls' ticker rests when they do. */
 test.describe('rings and balls cost nothing per frame at rest', () => {
   test.use({ reducedMotion: 'no-preference' });
 
@@ -194,7 +168,6 @@ test.describe('rings and balls cost nothing per frame at rest', () => {
     await open(page, LOCALE, '/');
     const balls = page.locator('.rolls .roll');
     const rolls = () => balls.evaluateAll(els => els.map(el => (el as HTMLElement).style.transform).join(' | '));
-    // they roll in after the load and come to rest (their ticker takes itself off)
     let last = '';
     await expect.poll(async () => { const now = await rolls(); const still = !!now && now === last; last = now; return still; },
       { message: 'the balls come to rest', intervals: [700], timeout: 30_000 }).toBe(true);
@@ -206,9 +179,6 @@ test.describe('rings and balls cost nothing per frame at rest', () => {
   });
 });
 
-/* A full load with no sheet up (a reload or a new tab later in the session): the motion code is lazy and arrives after the
-   page is on screen. It must not hide and replay what the visitor already sees: the header, the page head, the first
-   screen of a case stay where they were painted (lib: usePressReveal `late`, initZine `late`). */
 test.describe('a page already on screen when the motion code arrives', () => {
   for (const route of ['/', '/about', '/works', `/works/${PROJECTS[0].slug}`, '/cv', '/oops']) {
     test(`${route}: the first screen stays still`, async ({ page }) => {
@@ -228,7 +198,6 @@ test.describe('a page already on screen when the motion code arrives', () => {
           }
           if (performance.now() < 4000) requestAnimationFrame(tick);
         };
-        // from when the web fonts are in (a font swap is layout, not motion; the motion code arrives later, after hydration)
         addEventListener('load', () => document.fonts.ready.then(() => requestAnimationFrame(tick)), { once: true });
       });
       await visit(page, 'uk', route, { status: route === '/oops' ? 404 : 200 });

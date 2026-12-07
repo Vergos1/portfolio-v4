@@ -1,12 +1,3 @@
-/* Routes and SEO.
-   Every page answers 200 in both languages and tells visitors, assistive tech and search engines the right things:
-   html[lang], title, description, exactly one h1, canonical + hreflang, valid JSON-LD, text alternatives for images.
-   Unknown paths answer 404 with the site's 404 page (an unknown case with the «case missing» page), drawn on the server
-   like any other page; the УКР/ENG links lead straight to the page in each language; no response sets a cookie;
-   sitemap.xml and robots.txt describe the same set of pages.
-   Expected values come from the real messages, project data and site config, never from the rendered page.
-   Two views of every page: the browser after hydration (both projects) and the server HTML with JavaScript off
-   (what a crawler gets; viewport-independent, so desktop only). Every test also fails on console errors (the `page` fixture). */
 import type { BrowserContext, Page } from '@playwright/test';
 import { SITE_NAME, SITE_URL, caseTitle } from '@/config';
 import { projectsFor } from '@/content/projects';
@@ -21,32 +12,23 @@ import {
    the assertions stay as strict. */
 test.describe.configure({ timeout: 90_000 });
 const IDLE = { timeout: 45_000 };
-/** A page change on a busy machine (a client-side one, or the full load that a 404 gets) can take longer than 5 s. */
 const NAV_TIMEOUT = 15_000;
 
-/* ---------- expected pages ---------- */
-
-/** What a page must say about itself. */
 type PageSpec = {
   route: string;
   title: string;
   description: string;
-  /** The text of the only h1 as search engines read it. Compared case-insensitively: cut-out words are capitals on screen. */
   h1: string;
   /** JSON-LD of the page (the WebSite of the uk home page is checked on its own): @type → fields to check. */
   ld: Partial<Record<'Person' | 'ProfilePage' | 'CreativeWork' | 'FAQPage' | 'BreadcrumbList', { name?: string; url?: string; questions?: string[]; trail?: string[] }>>;
 };
 
-/** Public address of a page: the production origin plus the locale URL contract (uk at the root, en under /en). */
 const absUrl = (locale: Locale, route: string) => new URL(path(locale, route), SITE_URL).href;
-/** Address of a page's link preview picture: always with the locale (it is a route of app/[locale]), never redirected. */
 const ogImagePath = (locale: Locale, route: string) => `/${locale}${route === '/' ? '' : route}/opengraph-image/og`;
-/** One spelling per URL (https://yanchuk.dev and https://yanchuk.dev/ are the same page); a relative URL shows up as invalid. */
 const norm = (url: string) => {
   try { return new URL(url).href; } catch { return `invalid absolute URL: ${url}`; }
 };
 
-/** Every indexable page in a locale: the static pages plus one case page per project in src/content/projects. */
 function pagesFor(locale: Locale): PageSpec[] {
   const m = MESSAGES[locale];
   const both = ({ hA, hB }: { hA: string; hB: string }) => `${hA} ${hB}`;
@@ -77,22 +59,14 @@ function pagesFor(locale: Locale): PageSpec[] {
   ];
 }
 
-/* ---------- 404 pages ---------- */
-
-/** Which 404 an address gets: the site's 404 page (404.html) or, for an unknown case, «case missing» (case.html #cmiss). */
 type NotFoundKind = 'page' | 'case';
 
-/**
- * Addresses no page lives at, in both languages: a mistyped page, an unknown case (its route pattern exists, the slug
- * does not), and a file-like address with a dot, which never reaches the proxy (/old-page.html, /en/old-page.html).
- */
 const NOT_FOUND_ROUTES: readonly { route: string; kind: NotFoundKind }[] = [
   { route: '/oops', kind: 'page' },
   { route: '/works/nope', kind: 'case' },
   { route: '/old-page.html', kind: 'page' },
 ];
 
-/** What a 404 page in a locale must say and offer: title, description, its only h1, the links in <main>. */
 function notFoundPage(locale: Locale, kind: NotFoundKind) {
   const m = MESSAGES[locale];
   if (kind === 'case') {
@@ -108,13 +82,9 @@ function notFoundPage(locale: Locale, kind: NotFoundKind) {
   };
 }
 
-/** Every 404 address of the site in a locale, with what it must show. */
 const notFoundPagesFor = (locale: Locale) =>
   NOT_FOUND_ROUTES.map(({ route, kind }) => ({ route, kind, url: path(locale, route), want: notFoundPage(locale, kind) }));
 
-/* ---------- reading a page ---------- */
-
-/** Everything a crawler reads in <head>, plus html[lang]. Works with JavaScript on or off. */
 const readHead = (page: Page) => page.evaluate(() => {
   const attrs = (selector: string, name: string) => [...document.querySelectorAll(selector)].map(el => el.getAttribute(name) ?? '');
   return {
@@ -134,11 +104,9 @@ const readHead = (page: Page) => page.evaluate(() => {
 });
 type Head = Awaited<ReturnType<typeof readHead>>;
 
-/** meta robots says «do not index» (noindex, or none = noindex + nofollow). */
 const isNoindex = (head: Head) =>
   head.robots.some(content => content.split(',').map(d => d.trim().toLowerCase()).some(d => d === 'noindex' || d === 'none'));
 
-/** hreflang → URL of an HTTP Link header (next-intl announces the language versions there too). */
 function linkHeaderAlternates(header: string | null): [string, string][] {
   if (!header) return [];
   return header.split(/,\s*(?=<)/).flatMap(entry => {
@@ -148,9 +116,6 @@ function linkHeaderAlternates(header: string | null): [string, string][] {
   });
 }
 
-/* ---------- checks ---------- */
-
-/** One h1 on the page (hidden ones count too), visible, with the page's headline. */
 async function expectOneH1(page: Page, text: string, timeout?: number) {
   const h1 = page.getByRole('heading', { level: 1, includeHidden: true });
   await expect(h1, 'exactly one h1 on the page').toHaveCount(1, { timeout });
@@ -158,7 +123,6 @@ async function expectOneH1(page: Page, text: string, timeout?: number) {
   await expect(h1, 'the h1 is the page headline').toHaveText(text, { ignoreCase: true, timeout });
 }
 
-/** The page's language versions: uk and en (each once), x-default (if any) on the default language. */
 function expectAlternates(alternates: [string, string][], route: string, where: string) {
   const got = Object.fromEntries(alternates.map(([lang, href]) => [lang, norm(href)]));
   expect(Object.keys(got).length, `${where}: one alternate per hreflang`).toBe(alternates.length);
@@ -167,7 +131,6 @@ function expectAlternates(alternates: [string, string][], route: string, where: 
   expect(got, `${where}: hreflang alternates`).toEqual(want);
 }
 
-/** Every JSON-LD block parses and speaks schema.org; returns the parsed items. */
 function parseJsonLd(blocks: string[]): Record<string, unknown>[] {
   return blocks.map((text, i) => {
     let item: unknown;
@@ -180,17 +143,11 @@ function parseJsonLd(blocks: string[]): Record<string, unknown>[] {
   });
 }
 
-/**
- * JSON-LD: the page's own items, in the page language, pointing at the public URLs. One Person for the whole site (the same
- * @id on the home page and as the main entity of the profile pages); the WebSite, which gives Google the site name, only on
- * the home page of the domain root (Google reads it nowhere else).
- */
 function expectJsonLd(blocks: string[], locale: Locale, spec: PageSpec) {
   const items = parseJsonLd(blocks);
   const rootHome = locale === DEFAULT_LOCALE && spec.route === '/';
   expect(items.map(item => item['@type']).sort(), 'JSON-LD types').toEqual([...(rootHome ? ['WebSite'] : []), ...Object.keys(spec.ld)].sort());
   const byType = Object.fromEntries(items.map(item => [String(item['@type']), item]));
-  // a Person has no language; the pages and the site do
   for (const item of items) if (!['Person', 'WebSite', 'BreadcrumbList'].includes(String(item['@type']))) expect(item.inLanguage, `${item['@type']}: inLanguage`).toBe(locale);
 
   if (rootHome) {
@@ -221,7 +178,6 @@ function expectJsonLd(blocks: string[], locale: Locale, spec: PageSpec) {
   }
 }
 
-/** <head> of a live page: language, title, description, indexable, canonical, hreflang, Open Graph, JSON-LD. */
 function expectHead(head: Head, locale: Locale, spec: PageSpec) {
   const self = absUrl(locale, spec.route);
   expect(head.lang, 'html[lang]').toBe(locale);
@@ -233,7 +189,6 @@ function expectHead(head: Head, locale: Locale, spec: PageSpec) {
   expect(head.og['og:url'] && norm(head.og['og:url']), 'og:url').toBe(self);
   expect(head.og['og:title'], 'og:title').toBe(spec.title);
   expect(head.og['og:locale'], 'og:locale').toMatch(new RegExp(`^${locale}_[A-Z]{2}$`));
-  // the link preview: this page's own picture (drawn at build time), its size and a text alternative; X shows it large
   expect(head.og['og:image'] && new URL(head.og['og:image']).pathname, 'og:image: a preview of this very page').toBe(ogImagePath(locale, spec.route));
   expect(head.og['og:image'] && new URL(head.og['og:image']).origin, 'og:image: the public origin').toBe(new URL(SITE_URL).origin);
   expect([head.og['og:image:width'], head.og['og:image:height'], head.og['og:image:type']], 'og:image size and type').toEqual(['1200', '630', 'image/png']);
@@ -242,12 +197,6 @@ function expectHead(head: Head, locale: Locale, spec: PageSpec) {
   expectJsonLd(head.jsonLd, locale, spec);
 }
 
-/**
- * Every <img> has a text alternative. An empty alt marks a decorative picture, which assistive tech skips
- * (alt="" takes an <img> out of the accessibility tree just like aria-hidden does, so aria-hidden is not required
- * on top of it), so it must not be named another way and must never be the only content of a link or button.
- * Then the same from the assistive-tech side: every picture it can still reach has a name.
- */
 async function expectImageAlts(page: Page) {
   const images = await page.locator('img').evaluateAll(imgs => imgs.map(img => {
     const control = img.closest('a[href], button, [role="link"], [role="button"]');
@@ -272,7 +221,6 @@ async function expectImageAlts(page: Page) {
   await expect(page.getByRole('img', { name: /^\s*$/ }), 'pictures exposed to assistive tech without a name').toHaveCount(0);
 }
 
-/** Every cookie the browser holds now, also written into the report as an annotation («cookies after …»). */
 async function siteCookies(context: BrowserContext, moment = 'the visit'): Promise<string[]> {
   const cookies = (await context.cookies()).map(c =>
     `${c.name}=${c.value} (path=${c.path}, ${c.expires < 0 ? 'session' : `expires ${new Date(c.expires * 1000).toISOString()}`}, SameSite=${c.sameSite})`);
@@ -280,10 +228,6 @@ async function siteCookies(context: BrowserContext, moment = 'the visit'): Promi
   return cookies;
 }
 
-/**
- * Watches every response the page gets from now on (documents, redirects, prefetches, assets) for Set-Cookie,
- * so a cookie that is set and later dropped or overwritten is caught too. Call the result to read what was seen.
- */
 function watchSetCookie(page: Page): () => Promise<string[]> {
   const seen: Promise<string | null>[] = [];
   page.on('response', response => {
@@ -292,15 +236,13 @@ function watchSetCookie(page: Page): () => Promise<string[]> {
   return async () => (await Promise.all(seen)).filter((line): line is string => line !== null);
 }
 
-/* ================= live pages ================= */
-
 test.describe('pages in the browser', () => {
   for (const locale of LOCALES) {
     for (const spec of pagesFor(locale)) {
       test(`${path(locale, spec.route)} answers 200 and describes itself`, async ({ page }) => {
         await visit(page, locale, spec.route);
         await expectOneH1(page, spec.h1);
-        await waitForIdle(page, IDLE); // hydrated, lazy parts loaded, late console errors caught
+        await waitForIdle(page, IDLE);
         expectHead(await readHead(page), locale, spec);
         await expectImageAlts(page);
       });
@@ -334,10 +276,6 @@ test.describe('pages without JavaScript (what a crawler gets)', () => {
   }
 });
 
-/* ================= unknown paths ================= */
-
-/* A 404 is a whole page of the site, drawn on the server (app/global-not-found.tsx): what a visitor sees after hydration,
-   what a crawler reads with JavaScript off, and what the client router gets when a link leads to it. */
 test.describe('unknown paths', () => {
   for (const locale of LOCALES) {
     for (const { url, route, kind, want } of notFoundPagesFor(locale)) {
@@ -350,7 +288,7 @@ test.describe('unknown paths', () => {
         for (const link of want.links) {
           await expect(main.getByRole('link', { name: link.name, exact: true })).toHaveAttribute('href', path(locale, link.route));
         }
-        await waitForIdle(page, IDLE); // hydrated, link prefetches done, late console errors caught
+        await waitForIdle(page, IDLE);
 
         const head = await readHead(page);
         expect(head.lang, 'html[lang] once hydrated').toBe(locale);
@@ -360,7 +298,7 @@ test.describe('unknown paths', () => {
         expect(head.canonicals, 'a 404 names no canonical page').toEqual([]);
         expect(head.alternates, 'a 404 names no language versions').toEqual([]);
         parseJsonLd(head.jsonLd);
-        await expectOneH1(page, want.h1); // the client render keeps the server's page
+        await expectOneH1(page, want.h1);
         await expectImageAlts(page);
         expect(broken, 'redirected or failed requests, link prefetches included').toEqual([]);
       });
@@ -417,7 +355,6 @@ test.describe('unknown paths', () => {
     await expect(page.locator('head link[rel="icon"][type="image/png"]'), 'the brand icon').toHaveCount(1);
     await expect(page.locator('head link[rel="apple-touch-icon"]'), 'the home-screen icon').toHaveCount(1);
     await expect(page.locator('head link[rel="manifest"]')).toHaveCount(1);
-    // not the framework's default icon (three bitmaps): ours is two small PNGs, 48 and 32 px
     const ico = await (await request.get('/favicon.ico')).body();
     expect(ico.readUInt16LE(4), 'favicon.ico: two sizes').toBe(2);
     expect(ico.subarray(6 + 2 * 16, 6 + 2 * 16 + 4).toString('latin1'), 'favicon.ico: PNG inside').toBe('\x89PNG');
@@ -456,7 +393,6 @@ test.describe('unknown paths', () => {
       }
     }
 
-    // more file-like addresses bots try: outside /en they skip the proxy and get the default (Ukrainian) 404
     for (const locale of LOCALES) {
       for (const route of ['/wp-login.php', '/foo.txt']) {
         test(`${path(locale, route)} gets the site’s 404 page in ${locale}`, async ({ page }) => {
@@ -471,10 +407,8 @@ test.describe('unknown paths', () => {
   });
 });
 
-/* ================= language links ================= */
-
 test.describe('language links', () => {
-  test.use({ javaScriptEnabled: false }); // the links are in the server HTML
+  test.use({ javaScriptEnabled: false });
   test.skip(({ isMobile }) => isMobile, 'the server HTML does not depend on the viewport: checked once, in the desktop project');
 
   test('УКР / ENG lead straight to this page in each language, no redirect: every page and every 404', async ({ page, request }) => {
@@ -499,8 +433,6 @@ test.describe('language links', () => {
   });
 });
 
-/* ================= language cookie ================= */
-
 /* next-intl sets its NEXT_LOCALE cookie when the page language differs from the browser's Accept-Language and when the
    УКР/ENG switch is used, so each group pins the browser language, and a crawler sends none at all. Besides the cookie
    jar at the end, every response is checked for Set-Cookie. */
@@ -512,7 +444,7 @@ test.describe('language cookie (the privacy page promises no cookies)', () => {
       const setCookies = watchSetCookie(page);
       for (const route of ['/', '/works']) {
         await visit(page, 'uk', route);
-        await waitForIdle(page, IDLE); // link prefetches included
+        await waitForIdle(page, IDLE);
       }
       expect(await setCookies(), 'Set-Cookie in any response').toEqual([]);
       expect(await siteCookies(context)).toEqual([]);
@@ -529,9 +461,9 @@ test.describe('language cookie (the privacy page promises no cookies)', () => {
     test('switching the language with УКР / ENG sets no cookie', async ({ page, context }) => {
       const setCookies = watchSetCookie(page);
       await visit(page, 'uk', '/works');
-      await waitForIdle(page, IDLE); // hydrated: the click goes through the site's own link handling
+      await waitForIdle(page, IDLE);
       expect(await siteCookies(context, 'the Ukrainian page'), 'no cookie before the switch').toEqual([]);
-      await showPrefs(page); // on a phone the switch waits in the menu
+      await showPrefs(page);
       await sel.langSwitch(page).getByRole('link', { name: 'ENG' }).click();
       await expect(page).toHaveURL(path('en', '/works'), { timeout: NAV_TIMEOUT });
       await waitForIdle(page, IDLE);
@@ -550,7 +482,7 @@ test.describe('language cookie (the privacy page promises no cookies)', () => {
 
     test('the Ukrainian home page sets no cookie', async ({ page, context }) => {
       const setCookies = watchSetCookie(page);
-      await visit(page, 'uk'); // no language detection: / stays Ukrainian for everyone
+      await visit(page, 'uk');
       await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
       await waitForIdle(page, IDLE);
       expect(await setCookies(), 'Set-Cookie in any response').toEqual([]);
@@ -562,11 +494,10 @@ test.describe('language cookie (the privacy page promises no cookies)', () => {
     test.skip(isMobile, 'server responses do not depend on the viewport: checked once, in the desktop project');
     const urls = [
       ...LOCALES.flatMap(locale => [...pagesFor(locale).map(spec => spec.route), ...NOT_FOUND_ROUTES.map(nf => nf.route)].map(route => path(locale, route))),
-      '/uk', '/uk/works', '/en/', // redirects to the one address of a page
+      '/uk', '/uk/works', '/en/',
     ];
     const withCookie: string[] = [];
     for (const url of urls) {
-      // the API request context sends no Accept-Language, like a crawler
       const response = await request.get(url, { maxRedirects: 0 });
       const setCookie = response.headersArray().filter(h => h.name.toLowerCase() === 'set-cookie').map(h => h.value);
       if (setCookie.length) withCookie.push(`${url} (${response.status()}): ${setCookie.join(' | ')}`);
@@ -574,8 +505,6 @@ test.describe('language cookie (the privacy page promises no cookies)', () => {
     expect(withCookie, 'responses with Set-Cookie').toEqual([]);
   });
 });
-
-/* ================= sitemap, robots, duplicate URLs ================= */
 
 test.describe('crawler files', () => {
   test.skip(({ isMobile }) => isMobile, 'server responses do not depend on the viewport: checked once, in the desktop project');
@@ -589,7 +518,6 @@ test.describe('crawler files', () => {
       expect(response.status(), url).toBe(200);
       expect(response.headers()['content-type'], url).toBe('image/png');
       const png = await response.body();
-      // PNG signature, then the IHDR chunk: width and height as 32-bit big-endian numbers at bytes 16 and 20
       expect(png.subarray(1, 4).toString('latin1'), `${url}: a PNG`).toBe('PNG');
       expect([png.readUInt32BE(16), png.readUInt32BE(20)], `${url}: size`).toEqual([1200, 630]);
       expect(png.length, `${url}: under the 5 MB the X card allows`).toBeLessThan(5 * 1024 * 1024);
@@ -632,7 +560,6 @@ test.describe('crawler files', () => {
       const listed = allPages.find(p => p.url === norm(loc));
       if (listed) expectAlternates(alternates, listed.route, `sitemap ${loc}`);
     }
-    // a sitemap lists final addresses: each one is a live page here, not a redirect
     for (const { url } of allPages) {
       const live = await request.get(new URL(url).pathname, { maxRedirects: 0 });
       expect.soft(live.status(), `${url} from the sitemap`).toBe(200);

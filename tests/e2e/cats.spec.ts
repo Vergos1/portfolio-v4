@@ -1,8 +1,3 @@
-/* Cats (design/prototype/SPEC.md «Меми»): memes only as reactions and easter eggs,
-   all behind the «котики» switch in the footer, never on the CV. Judged by what a visitor sees and gets:
-   pictures, texts, toasts, the cat shower, the clipboard. Expected values come from messages/*.json,
-   src/constants (meme ids, shower size and length, Konami code) and src/config (contacts).
-   Every test also passes the console guard of the `page` fixture. */
 import {
   test, expect as baseExpect, LOCALES, MESSAGES, layoutBox, path, sel, setCats, visit, waitForIdle, type Locale,
   showPrefs,
@@ -19,25 +14,18 @@ import {
    without a frame, so the limits are generous; they only cost time when something is really wrong. */
 test.describe.configure({ timeout: 90_000 });
 const expect = baseExpect.configure({ timeout: 10_000 });
-/** A toast queued behind the one on screen. */
 const QUEUED = { timeout: 30_000 };
-/** Pictures loading, cats falling or fading out, client-side navigation. */
 const SLOW = { timeout: 30_000 };
 
-/** The contact line with an @ is the email. */
 const EMAIL = CONTACTS.find(c => c.value.includes('@'))!.value;
 
-/** The word /lab tells visitors to type for the easter egg: «кіт» in Ukrainian, “cat” in English. */
 function hintedWord(locale: Locale): string {
   const word = /[«“](.+?)[»”]/.exec(MESSAGES[locale].lab.egg)?.[1];
   if (!word) throw new Error(`no quoted word in MESSAGES.${locale}.lab.egg`);
   return word;
 }
 
-/** Brief form texts as /contact shows them (the full brief overrides the short one). */
 const briefTexts = (locale: Locale) => ({ ...MESSAGES[locale].form, ...MESSAGES[locale].formFull });
-
-/* ---------- the switch ---------- */
 
 test.describe('cats switch', () => {
   for (const locale of LOCALES) {
@@ -49,13 +37,11 @@ test.describe('cats switch', () => {
       const cardLines = [t.about.phTop, t.about.phBig, t.about.phBot];
       const placeholder = cardLines.map(text => page.getByText(text, { exact: true }));
       await expect(sel.catsToggle(page, true)).toHaveText(t.common.memesOn);
-      // named by what it shows (the locator), with the longer explanation as its description
       await expect(sel.catsToggle(page, true)).toHaveAccessibleDescription(t.common.memesLabel);
       await expect(meme).toBeVisible();
       for (const line of placeholder) await expect(line).toBeHidden();
       const memeBox = await layoutBox(page.getByRole('figure').filter({ has: meme }));
 
-      // off with the mouse (on a busy machine the page may need a while to hold still for the click)…
       await waitForIdle(page);
       await sel.catsToggle(page).click({ timeout: 30_000 });
       await expect(sel.catsToggle(page, false)).toBeVisible();
@@ -64,14 +50,12 @@ test.describe('cats switch', () => {
       await expect(meme).toBeHidden();
       for (const line of placeholder) await expect(line).toBeVisible();
       await expect.poll(() => visibleCats(page)).toEqual([]);
-      // the placeholder takes the meme's place: same spot, about the same size, so nothing jumps
       const box = await layoutBox(sel.aboutPlaceholder(page, cardLines));
       const centre = (b: typeof box) => [b.x + b.width / 2, b.y + b.height / 2];
       centre(box).forEach((c, i) => expect(Math.abs(c - centre(memeBox)[i]), 'placeholder centre vs meme centre, px').toBeLessThanOrEqual(12));
       expect(Math.abs(box.width / memeBox.width - 1), 'placeholder width vs meme width').toBeLessThanOrEqual(0.05);
       expect(Math.abs(box.height / memeBox.height - 1), 'placeholder height vs meme height').toBeLessThanOrEqual(0.05);
 
-      // …and back on from the keyboard
       await pressCatsSwitch(page, 'on');
       await expect.poll(() => toastNow(page), QUEUED).toEqual({ text: t.common.catsBack, picture: { cat: MEME.catsBack, loaded: true } });
       await expect(sel.catsToggle(page, true)).toHaveText(t.common.memesOn);
@@ -113,8 +97,6 @@ test.describe('cats switch', () => {
   });
 });
 
-/* ---------- remembering the choice ---------- */
-
 test.describe('the cats choice is remembered', () => {
   test('across reload, navigation and a language switch', async ({ page }) => {
     const uk = MESSAGES.uk, en = MESSAGES.en;
@@ -127,14 +109,12 @@ test.describe('the cats choice is remembered', () => {
     await waitForIdle(page);
     await expect(sel.catsToggle(page, false)).toHaveText(uk.common.memesOff);
 
-    // a link inside the site
     await page.getByRole('contentinfo').getByRole('link', { name: uk.common.navLab, exact: true }).click();
     await expect(page).toHaveURL(path('uk', '/lab'), SLOW);
     await expect(page.getByRole('heading', { name: uk.lab.nerdT })).toBeVisible(SLOW);
     await expect(page.getByAltText(uk.lab.nerdAlt, { exact: true })).toBeHidden();
     await expect(sel.catsToggle(page, false)).toHaveText(uk.common.memesOff);
 
-    // the language switch (on a phone it waits in the menu)
     await showPrefs(page);
     await sel.langSwitch(page).getByRole('link', { name: 'ENG' }).click();
     await expect(page).toHaveURL(path('en', '/lab'), SLOW);
@@ -142,12 +122,10 @@ test.describe('the cats choice is remembered', () => {
     await expect(page.getByAltText(en.lab.nerdAlt, { exact: true })).toBeHidden();
     await expect(sel.catsToggle(page, false)).toHaveText(en.common.memesOff);
 
-    // a fresh visit
     await visit(page, 'en', '/about');
     await expect(page.getByText(en.about.phBig, { exact: true })).toBeVisible();
     await expect(page.getByAltText(en.about.memeAlt, { exact: true })).toBeHidden();
 
-    // and the way back
     await pressCatsSwitch(page, 'on');
     await page.reload();
     await expect(page.getByAltText(en.about.memeAlt, { exact: true })).toBeVisible();
@@ -163,7 +141,6 @@ test.describe('the cats choice is remembered', () => {
     try {
       const response = await page.goto(path('uk', '/about'), { waitUntil: 'domcontentloaded' });
       expect(response?.status()).toBe(200);
-      // only the server HTML, the CSS and the inline head script are in play here
       await expect(page.getByText(t.about.phBig, { exact: true })).toBeVisible();
       await expect(page.getByAltText(t.about.memeAlt, { exact: true })).toBeHidden();
     } finally {
@@ -180,7 +157,7 @@ test.describe('the cats choice is remembered', () => {
     const release = await holdScripts(page);
     try {
       await page.goto(path('uk', '/about'), { waitUntil: 'domcontentloaded' });
-      await expect(page.getByText(t.about.phBig, { exact: true })).toBeVisible(); // the page is already in serious mode
+      await expect(page.getByText(t.about.phBig, { exact: true })).toBeVisible();
       await expect(sel.catsToggle(page), 'switch state before hydration').toHaveAttribute('aria-pressed', 'false', { timeout: 2_000 });
       await expect(sel.catsToggle(page), 'switch label before hydration').toHaveText(t.common.memesOff, { timeout: 2_000 });
     } finally {
@@ -191,7 +168,7 @@ test.describe('the cats choice is remembered', () => {
   test('in every open tab', async ({ page, context }) => {
     const t = MESSAGES.uk;
     await visit(page, 'uk', '/about');
-    const other = await context.newPage(); // not guarded by the fixture: collect its errors here
+    const other = await context.newPage();
     const otherErrors: string[] = [];
     other.on('console', msg => { if (msg.type() === 'error') otherErrors.push(msg.text()); });
     other.on('pageerror', err => otherErrors.push(err.message));
@@ -211,8 +188,6 @@ test.describe('the cats choice is remembered', () => {
     expect(otherErrors, 'console errors in the second tab').toEqual([]);
   });
 });
-
-/* ---------- copy buttons ---------- */
 
 test.describe('copy buttons on /contact', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
@@ -256,8 +231,6 @@ test.describe('copy buttons on /contact', () => {
   });
 });
 
-/* ---------- the cat shower ---------- */
-
 test.describe('cat shower', () => {
   for (const locale of LOCALES) {
     const t = MESSAGES[locale];
@@ -266,7 +239,6 @@ test.describe('cat shower', () => {
     test(`typing «${word}» drops a shower of different cats, Esc tidies up (${locale})`, async ({ page }) => {
       await visit(page, locale, '/');
       await waitForIdle(page);
-      // (polls: on a slow load the «loading» cat may still be fading out)
       await expect.poll(() => visibleCats(page), { message: 'no memes on the home page until the visitor asks' }).toEqual([]);
       const size = await showerSize(page);
 
@@ -294,7 +266,7 @@ test.describe('cat shower', () => {
 
     await pressKonami(page);
     await typeKeys(page, 'cat');
-    await waitForIdle(page); // room for a second shower to show up, if it were going to
+    await waitForIdle(page);
     await expect(sel.catRain(page)).toHaveCount(size);
 
     await page.keyboard.press('Escape');
@@ -304,7 +276,7 @@ test.describe('cat shower', () => {
   });
 
   test('it tidies itself up after a while', async ({ page }) => {
-    test.slow(); // waits out a whole shower
+    test.slow();
     await visit(page, 'uk', '/');
     await waitForIdle(page);
     const typed = Date.now();
@@ -319,7 +291,6 @@ test.describe('cat shower', () => {
     await waitForIdle(page);
     await typeKeys(page, 'кіт');
     await expect(sel.catRain(page)).toHaveCount(await showerSize(page));
-    // falling cats can cover the switch, so use it from the keyboard
     await sel.catsToggle(page).press('Enter');
     await expect(sel.catsToggle(page, false)).toBeVisible();
     await expect(sel.catRain(page)).toHaveCount(0);
@@ -345,7 +316,6 @@ test.describe('cat shower', () => {
     await expect(sel.catRain(page)).toHaveCount(0);
     await expect(sel.toast(page)).toBeHidden();
 
-    // the same word outside the fields does
     await fields[2][0].blur();
     await typeKeys(page, 'кіт');
     await expect(sel.catRain(page)).toHaveCount(await showerSize(page));
@@ -368,7 +338,6 @@ test.describe('cat shower', () => {
     await expect.poll(() => toastNow(page), QUEUED).toEqual({ text: t.common.catsBack, picture: null });
     await expect.poll(() => visibleCats(page)).toEqual([]);
 
-    // leaving the CV brings the easter egg back
     await page.getByRole('contentinfo').getByRole('link', { name: t.common.navHome, exact: true }).click();
     await expect(page).toHaveURL(path('en', '/'), SLOW);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible(SLOW);
@@ -418,12 +387,7 @@ test.describe('cat shower', () => {
   });
 });
 
-/* ---------- network toasts ---------- */
-
 test.describe('network toasts', () => {
-  /* The corgi of the offline toast cannot load once the connection is gone, so the site fetches it ahead: only after
-     the page has loaded (it never competes with the first-load requests). These tests go offline once it is in, as a
-     visitor would after a moment on the page; a picture that fails to load fails the test through the console guard. */
   const FETCHED_AHEAD = [{ afterLoad: true, finished: true }];
 
   for (const locale of LOCALES) {
@@ -452,8 +416,6 @@ test.describe('network toasts', () => {
     await expect.poll(() => toastNow(page), { timeout: 3_000 }).toEqual({ text: t.common.offline, picture: { cat: MEME.offline, loaded: true } });
   });
 });
-
-/* ---------- serious mode ---------- */
 
 test.describe('with cats switched off', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });

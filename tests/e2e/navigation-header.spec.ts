@@ -1,11 +1,3 @@
-/* Getting around the site: header links and the current-page marker, the УКР/ENG switch (same page in the other
-   language, case pages and the 404 included), the logo (back to the top, easter eggs), the header that slides away
-   on scroll, the Kyiv clock, footer links and in-page #anchors (where they land, and that keyboard focus follows,
-   with smooth scrolling and with prefers-reduced-motion).
-   Expected values come from the app's own data (config NAV / STATIC_PATHS / TIME_ZONE, content PROJECTS, constants,
-   messages), and every check is something a visitor sees or uses: address, title, headings, aria-current, focus,
-   what is on screen. Scrolling is smoothed by Lenis, so the tests scroll with the mouse wheel (never
-   window.scrollTo) and wait for the page to come to rest. */
 import type { Locator, Page } from '@playwright/test';
 import { NAV, STATIC_PATHS, TIME_ZONE, caseTitle } from '@/config';
 import { JUMP_GAP, LOGO_CLICKS, MEME, RAIN_COUNT, TOC_JUMP_OFFSET } from '@/constants';
@@ -20,32 +12,17 @@ import { settledTop } from './support/pages.helpers';
 type Messages = (typeof MESSAGES)[Locale];
 type StaticPath = (typeof STATIC_PATHS)[number];
 
-// several pages per test, and the e2e run shares the machine with other browsers: allow time, never retries
 test.describe.configure({ timeout: 90_000 });
-/** A client-side page change on a busy machine (the lab page is heavy) can take longer than the default 5 s. */
 const NAV_TIMEOUT = 15_000;
 
-/* ---------- pages and what a visitor should find on them ---------- */
-
-/** Any unknown address shows the 404 page; the footer's «broken page» link points here. */
 const NOT_FOUND = '/oops';
-/** A case address with no project behind it shows the «case missing» page (also a 404). */
 const CASE_MISSING = '/works/nope';
-/** Addresses that answer 404: arriving at one, Chrome logs the 404 of the document (and of the client router's request). */
 const isNotFound = (route: string) => route === NOT_FOUND || route === CASE_MISSING;
-/** Case pages (dynamic [slug] route): the first and the last project. */
 const CASE_ROUTES = [PROJECTS[0], PROJECTS[PROJECTS.length - 1]].map(p => `/works/${p.slug}`);
-/** Fixed labels of the language switch (not translated). */
 const LANG_LINK: Record<Locale, string> = { uk: 'УКР', en: 'ENG' };
-/** Quick taps on the logo that start the cat shower on a touch screen (header.tsx). */
 const RAIN_TAPS = 3;
-/**
- * How the visitor's browser scrolls: smoothly (Lenis, the header slides away on the way down) or, with
- * prefers-reduced-motion, at once (no Lenis, the header stays). In-page links have to work either way.
- */
 const MOTIONS = ['smooth', 'reduced'] as const;
 type Motion = (typeof MOTIONS)[number];
-/** Set before visit(): the site reads the preference when it starts. */
 const useMotion = (page: Page, motion: Motion) => reducedMotion(page, motion === 'reduced');
 
 const STATIC_TITLES: Record<StaticPath, (m: Messages) => string> = {
@@ -59,7 +36,6 @@ const STATIC_TITLES: Record<StaticPath, (m: Messages) => string> = {
 };
 const isStaticPath = (route: string): route is StaticPath => (STATIC_PATHS as readonly string[]).includes(route);
 
-/** Document title of a page, as its generateMetadata builds it. */
 function titleOf(locale: Locale, route: string): string {
   const m = MESSAGES[locale];
   if (isStaticPath(route)) return STATIC_TITLES[route](m);
@@ -70,38 +46,28 @@ function titleOf(locale: Locale, route: string): string {
   throw new Error(`titleOf(): no page for ${route}`);
 }
 
-/** Translated label of a navigation item (NAV keeps message keys from `common`). */
 function navName(locale: Locale, key: string): string {
   const label = (MESSAGES[locale].common as Record<string, unknown>)[key];
   if (typeof label !== 'string') throw new Error(`navName(): common.${key} is not a message`);
   return label;
 }
 
-/** Header links a visitor can see: all of them on a desktop; on a 390px phone only the brief link stays (by design). */
 const headerLinks = (isMobile: boolean) => NAV.filter(([href]) => !isMobile || href === '/contact');
 
-/** Section a route belongs to: home only on '/', any other section also on its sub-pages (a case page → Work). */
 const sectionOf = (route: string) =>
   NAV.map(([href]) => href).find(href => (href === '/' ? route === '/' : route === href || route.startsWith(`${href}/`)));
 
-/** Footer «Pages» column: every main page, then privacy and the deliberately broken link. */
 const footerLinks = (locale: Locale) => [
   ...NAV.map(([route, key]) => ({ route, name: navName(locale, key) })),
   { route: '/privacy', name: MESSAGES[locale].common.navPrivacy },
   { route: NOT_FOUND, name: MESSAGES[locale].common.nav404 },
 ];
 
-/**
- * Order for a walk that starts on the home page and follows every link once: home comes after the others, and
- * the Lab (live physics and WebGL demos, slow on a busy machine) comes last, so nothing is clicked on it.
- */
 const walkOrder = <T extends { route: string }>(links: T[]) => [
   ...links.filter(l => l.route !== '/' && l.route !== '/lab'),
   ...links.filter(l => l.route === '/'),
   ...links.filter(l => l.route === '/lab'),
 ];
-
-/* ---------- locators ---------- */
 
 const header = (page: Page) => page.getByRole('banner');
 const footer = (page: Page) => page.getByRole('contentinfo');
@@ -112,20 +78,12 @@ const logo = (page: Page, locale: Locale) => {
   const { logo: word, logoZ } = MESSAGES[locale].common;
   return header(page).getByRole('link', { name: `${word} ${logoZ}`, exact: true });
 };
-/** Element an in-page link points to: its #fragment is part of the URL contract. */
 async function anchorTarget(page: Page, link: Locator): Promise<Locator> {
   const href = await link.getAttribute('href');
   expect(href, 'an in-page link').toMatch(/^#./);
   return page.locator(href!);
 }
 
-/* ---------- acting and scrolling like a visitor ---------- */
-
-/**
- * The page is hydrated: the header clock, a client component, has started ticking, so every click handler and the
- * smooth scroll are live (they start in the same commit). Unlike waitForIdle() it does not wait for fonts, which
- * these tests do not need and which can stall for many seconds on a machine busy with other browsers.
- */
 /**
  * The page is the visitor's: hydrated (the header clock ticks) and the preloader sheet gone. While the sheet is up the
  * first input only takes it away (by design), so a click or a wheel before that would not reach the page.
@@ -138,14 +96,12 @@ async function ready(page: Page) {
   }, undefined, { timeout: NAV_TIMEOUT });
 }
 
-/** Tap on the phone, click with the mouse on the desktop. */
 const press = (target: Locator, isMobile: boolean) => (isMobile ? target.tap() : target.click());
 
 type Point = { x: number; y: number };
 
-/** Centre of an element once it is on screen and has stopped moving (the header slides in as the page starts). */
 async function centreOf(target: Locator): Promise<Point> {
-  await target.scrollIntoViewIfNeeded(); // waits until it is visible and stable
+  await target.scrollIntoViewIfNeeded();
   const box = await target.boundingBox();
   expect(box, 'the element is on screen').not.toBeNull();
   return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 };
@@ -205,17 +161,11 @@ async function bringIntoView(page: Page, target: Locator) {
   await settle(page);
 }
 
-/** Bottom edge of the header on screen once it has stopped sliding; 0 while it is hidden above the screen. */
 const headerBottom = (page: Page) => header(page).evaluate(async el => {
   await Promise.all(el.getAnimations().map(a => a.finished.catch(() => undefined)));
   return Math.max(0, el.getBoundingClientRect().bottom);
 });
 
-/**
- * After an in-page jump: the page scrolled and came to rest, and `target` starts near the top of the screen and
- * below the header (a target hidden behind the header, or pushed past the top, is a bad landing). The target's top
- * is read once it stops moving, so an entrance animation still playing on arrival has finished.
- */
 async function expectLandedOn(page: Page, target: Locator, from: number, { maxTop }: { maxTop: number }) {
   await expect.poll(() => scrollOf(page), { message: 'the page scrolls' }).not.toBe(from);
   await settle(page);
@@ -225,9 +175,6 @@ async function expectLandedOn(page: Page, target: Locator, from: number, { maxTo
   expect(top, 'the header does not cover the top of the target').toBeGreaterThanOrEqual(await headerBottom(page) - 1);
 }
 
-/* ---------- page expectations ---------- */
-
-/** The visitor is on `route` in `locale`: address, language, title (the 404 views are also recognised by their heading). */
 async function expectPage(page: Page, locale: Locale, route: string) {
   const h1 = page.getByRole('heading', { level: 1 });
   await expect(page).toHaveURL(path(locale, route), { timeout: NAV_TIMEOUT });
@@ -238,17 +185,14 @@ async function expectPage(page: Page, locale: Locale, route: string) {
   await expect(h1).toBeVisible();
 }
 
-/** Arriving at a 404 page logs its 404 in Chrome's console (the document, and the client router's request for it). */
 function allowNotFoundLogs(page: Page, route: string) {
   if (isNotFound(route)) allowConsole(page, ...LOCALES.map(locale => failedResource(path(locale, route))));
 }
 
-/** The language switch marks the current language, and only it. */
 async function expectLanguage(page: Page, locale: Locale) {
   for (const l of LOCALES) await expect(langLink(page, l)).toHaveAttribute('aria-current', String(l === locale));
 }
 
-/** Of the header links the visitor can see, exactly the current section is marked. */
 async function expectCurrentSection(page: Page, locale: Locale, route: string, isMobile: boolean) {
   const current = sectionOf(route);
   for (const [href, key] of headerLinks(isMobile)) {
@@ -258,15 +202,12 @@ async function expectCurrentSection(page: Page, locale: Locale, route: string, i
   }
 }
 
-/* ---------- tests ---------- */
-
 test.describe('header navigation', () => {
   for (const locale of LOCALES) {
     test(`header links open their pages and mark the current one (${locale})`, async ({ page, isMobile }) => {
       const links = headerLinks(isMobile).map(([route, key]) => ({ route, key }));
       await visit(page, locale, '/');
       await ready(page);
-      // exactly these links are on screen, in this order (the phone header keeps only the brief link)
       await expect(sel.mainNav(page).getByRole('link')).toHaveText(links.map(({ key }) => navName(locale, key)));
       await expectCurrentSection(page, locale, '/', isMobile);
 
@@ -293,10 +234,9 @@ test.describe('language switch', () => {
       allowNotFoundLogs(page, route);
       await visit(page, 'uk', route, { status: isNotFound(route) ? 404 : 200 });
       await ready(page);
-      await showPrefs(page); // on a phone the switch waits in the menu
+      await showPrefs(page);
       await expectLanguage(page, 'uk');
 
-      // each switch goes straight to the page in the other language: no redirect on the way, no server error
       const detours = watchRedirectsAndServerErrors(page);
       for (const locale of ['en', 'uk'] as const) {
         await showPrefs(page);
@@ -316,10 +256,10 @@ test.describe('logo', () => {
     await visit(page, 'uk', '/');
     await ready(page);
     await wheel(page, 1_000);
-    await wheel(page, -1); // a visitor scrolls up a little to bring the header back
+    await wheel(page, -1);
     expect(await scrollOf(page), 'still far down the page').toBeGreaterThan(500);
 
-    await press(logo(page, 'uk'), isMobile); // a tap waits a moment for a possible triple tap, then scrolls
+    await press(logo(page, 'uk'), isMobile);
     await expect.poll(() => scrollOf(page), { message: 'back at the top' }).toBe(0);
     await expect(page).toHaveURL(path('uk', '/'));
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
@@ -394,10 +334,8 @@ test.describe('header on scroll', () => {
 });
 
 test.describe('Kyiv clock', () => {
-  // a visitor far from Kyiv still sees Kyiv time
   test.use({ timezoneId: 'America/New_York' });
 
-  /** «14:05» in Kyiv at `ms` (24-hour, as the design shows it in both languages). */
   const kyivTime = (ms: number) => {
     const parts = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ms);
     const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)?.value;
@@ -410,7 +348,7 @@ test.describe('Kyiv clock', () => {
       const { clock: city } = MESSAGES[locale].common;
       await visit(page, locale, '/');
       const clock = sel.clock(page);
-      await expect(clock).toHaveText(new RegExp(`^${city} \\d\\d:\\d\\d$`)); // ticking, no longer «--:--»
+      await expect(clock).toHaveText(new RegExp(`^${city} \\d\\d:\\d\\d$`));
 
       const shown = await clock.textContent(), at = Date.now();
       // the minute may turn while the test reads it, and the clock refreshes every 20 s
@@ -426,7 +364,6 @@ test.describe('footer', () => {
       allowNotFoundLogs(page, NOT_FOUND);
       await visit(page, locale, '/');
       await ready(page);
-      // each link is followed from the footer of the page the previous one opened
       for (const { route, name } of walkOrder(footerLinks(locale))) {
         await press(footer(page).getByRole('link', { name, exact: true }), isMobile);
         await expectPage(page, locale, route);
@@ -442,7 +379,7 @@ test.describe('footer', () => {
       await expect(page).toHaveURL(path(locale, NOT_FOUND), { timeout: NAV_TIMEOUT });
       await expect(page.getByRole('heading', { level: 1 })).toContainText(m.notFound.hA, { timeout: NAV_TIMEOUT });
       await expect(page).toHaveTitle(m.notFound.title);
-      await waitForIdle(page, { timeout: 45_000 }); // hydrated, prefetches done: nothing may take the title away
+      await waitForIdle(page, { timeout: 45_000 });
       expect(await page.title(), 'the title once the 404 page has settled').toBe(m.notFound.title);
     });
   }
@@ -481,7 +418,6 @@ test.describe('in-page anchors', () => {
       const main = page.getByRole('main');
       await expect(main, 'keyboard focus moved to the main content').toBeFocused();
       await settle(page);
-      // at the top of the page the content already starts under the header: nothing scrolls it behind the header
       const top = await settledTop(main), bottom = await headerBottom(page);
       expect(top, 'the main content is not behind the header').toBeGreaterThanOrEqual(bottom - 1);
       expect(top, 'the main content starts right under the header').toBeLessThanOrEqual(bottom + JUMP_GAP + 1);
@@ -489,7 +425,6 @@ test.describe('in-page anchors', () => {
     });
 
     // the motion code (Lenis, the rings, the balls) is a lazy chunk that comes after hydration: the skip link must not
-    // wait for it. The chunk with Lenis in it is held back for the whole test
     test(`skip link moves focus to the content before the motion code is in (${motion} scrolling)`, async ({ page }) => {
       await useMotion(page, motion);
       let held = false;
@@ -498,7 +433,7 @@ test.describe('in-page anchors', () => {
           const res = await route.fetch();
           const body = await res.text();
           if (!body.includes('lenis-smooth')) return route.fulfill({ response: res, body });
-          held = true; resolve(); // never answered: the runtime stays out
+          held = true; resolve();
         });
       });
       await visit(page, 'uk', '/');

@@ -6,20 +6,11 @@ import { escapeRegExp } from './support/i18n';
 import { labSel } from './support/lab.selectors';
 import { bringIntoView, changesOverTime, layoutOf, press, waitForLanding } from './support/lab.helpers';
 
-/* «Лабораторія», demos 8–10 (src/components/sections/lab/lab-speed-demos): speed as a visitor feels it.
-   The numbers are the browser's own (Layout Instability, Event Timing, rAF), so the tests check them against what the
-   demos are built to cause: a page that jumps, a handler busy for 300 ms, widgets that hold the main thread.
-   Each demo module is loaded from the registry near the viewport and must not run off screen or in a hidden tab.
-   Every test also fails on any console error or uncaught page error (the `page` fixture). */
-
-test.use({ trace: { mode: 'retain-on-first-failure', screenshots: false } }); // the demos animate on every frame
+test.use({ trace: { mode: 'retain-on-first-failure', screenshots: false } });
 test.describe.configure({ timeout: 60_000 });
 
-/** The lab's strings with ICU formatting, as next-intl renders them. */
 const translator = (locale: Locale) => createTranslator({ locale, messages: MESSAGES[locale], namespace: 'lab' });
-/** The first whole number in a text ("≈336 мс" → 336). */
-const numberIn = (text: string | null) => Number(/\d[\d\s]*/.exec(text ?? '')?.[0].replace(/\D/g, '') ?? NaN); // \s covers no-break spaces
-/** A message as a RegExp: each simple argument named in `holes` becomes a (\d+) group. */
+const numberIn = (text: string | null) => Number(/\d[\d\s]*/.exec(text ?? '')?.[0].replace(/\D/g, '') ?? NaN);
 function templateRegex(tr: ReturnType<typeof translator>, key: string, holes: string[]): RegExp {
   const marks = Object.fromEntries(holes.map((h, i) => [h, `@@${i}@@`]));
   let src = escapeRegExp((tr as unknown as (k: string, v: Record<string, string>) => string)(key, marks));
@@ -35,7 +26,6 @@ async function openLab(page: Page, locale: Locale) {
   await waitForIdle(page);
 }
 
-/** Two presses right after each other (the second one lands while the first one's work is still going). */
 async function pressTwice(page: Page, target: Locator, touch: boolean) {
   await target.scrollIntoViewIfNeeded(); // raw coordinates: the target must be on screen (the press before may have scrolled)
   const box = (await target.boundingBox())!;
@@ -53,7 +43,6 @@ async function doubleEnter(page: Page) {
 }
 const noHorizontalScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-/** Tap or click the shop page in the phone right on its «Add to cart» button (where it is now, after the jumps). */
 async function tapAddToCart(page: Page, demo: Locator, touch: boolean) {
   const at = await demo.evaluate(card => {
     const frame = card.querySelector<HTMLIFrameElement>('.screen iframe')!;
@@ -64,7 +53,6 @@ async function tapAddToCart(page: Page, demo: Locator, touch: boolean) {
   await press(demo.locator('.tapl'), touch, at);
 }
 
-/** Demo 8: open the page and wait until all three late arrivals have landed (the banner is the last one). */
 async function openShop(demo: Locator, button: Locator, touch: boolean) {
   await press(button, touch);
   await expect(labSel.shopFrame(demo)).toBeAttached();
@@ -88,7 +76,6 @@ for (const locale of LOCALES) {
       const modes = demo.getByRole('group', { name: t.d8bar, exact: true });
       await expect(modes.getByRole('button', { name: t.d8s1, pressed: true })).toBeVisible();
 
-      // «Як буває»: the page jumps three times and the visitor's tap lands on «Add to cart» only where it is now
       await openShop(demo, demo.getByRole('button', { name: t.d8b, exact: true }), isMobile);
       await tapAddToCart(page, demo, isMobile);
       const score = labSel.clsScore(demo);
@@ -104,7 +91,6 @@ for (const locale of LOCALES) {
       await expect(labSel.rulerTag(demo)).toHaveText(cls.format(usual));
       await expect(demo.getByRole('status')).toContainText(t.d8resHit);
 
-      // «Місце під усе»: same content, same delays, the slots are sized up front
       await press(modes.getByRole('button', { name: t.d8s2 }), isMobile);
       await expect(modes.getByRole('button', { name: t.d8s2, pressed: true })).toBeVisible();
       await openShop(demo, demo.getByRole('button', { name: t.d8b2, exact: true }), isMobile);
@@ -126,10 +112,10 @@ for (const locale of LOCALES) {
       await waitForLanding(demo);
       const screen = demo.getByRole('button', { name: t.d8tap, exact: true });
       await screen.focus();
-      await page.keyboard.press('Enter'); // opens the page from the screen itself
+      await page.keyboard.press('Enter');
       await expect(demo.getByRole('status')).toHaveText(t.d8opening);
       await expect(demo.frameLocator('.screen iframe').locator('#sub')).toBeAttached({ timeout: 10_000 });
-      await page.keyboard.press('ArrowDown'); // the crosshair stays on the button, at its place now
+      await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
       await expect(labSel.clsScore(demo)).toHaveAttribute('data-result', 'hit', { timeout: 10_000 });
       await expect(demo.getByText(t.d8resHit, { exact: true })).toBeVisible();
@@ -161,27 +147,23 @@ for (const locale of LOCALES) {
       await expect(demo.getByText(t.d9rEmpty, { exact: true })).toBeVisible();
       await expect(modes.getByRole('button', { name: t.d9s1, pressed: true })).toBeVisible();
 
-      // «Спершу робота»: the handler holds the thread for 300 ms, so the press waits at least that long for a frame
       await press(order, isMobile);
       await expect(lines, 'one receipt line').toHaveCount(1, { timeout: 10_000 });
       await expect(demo.getByText(t.d9stampOk, { exact: true })).toBeVisible();
       const worst = Number(await demo.getAttribute('data-worst'));
       expect(worst, 'INP covers the 300 ms of work').toBeGreaterThanOrEqual(LAB_INPUT_DELAY.WORK);
-      // the cells of a line («№1  ≈336 мс  verdict») stand in their own columns, with no spaces between them in the text
       await expect(lines.first()).toContainText(tr('d9rLine', { n: 1, ms: worst, verdict: '' }).replace(/\s{2,}/g, ''));
       await expect(demo.getByText(tr('d9rWorst', { ms: worst }), { exact: true })).toBeVisible();
       await expect(labSel.rulerTag(demo)).toHaveText(new RegExp(`^${worst}\\D`));
       await expect(lines.first().getByText(templateRegex(tr, 'd9rSplit', ['a', 'b', 'c'])), 'the split, in words for screen readers').toBeAttached();
       await expect(labSel.splitBars(demo).first().locator('i')).toHaveCount(3);
 
-      // «Очистити чек» empties the receipt and starts a new visit (presses within 1.5 s of each other are one burst)
       const clear = demo.getByRole('button', { name: t.d9b, exact: true });
       await press(clear, isMobile);
       await expect(lines).toHaveCount(0);
       await expect(demo.getByText(t.d9rEmpty, { exact: true })).toBeVisible();
       await expect(demo.getByRole('status')).toHaveText(t.d9liveClear);
 
-      // a second press while the first one works: the shop gets a duplicate
       await pressTwice(page, order, isMobile);
       await expect(lines).toHaveCount(2, { timeout: 15_000 });
       await expect(demo).toHaveAttribute('data-dups', '1');
@@ -190,7 +172,6 @@ for (const locale of LOCALES) {
       await press(clear, isMobile);
       await expect(lines).toHaveCount(0);
 
-      // «Спершу відгук»: the button answers in the next frame and ignores a repeat while it works
       await press(modes.getByRole('button', { name: t.d9s2 }), isMobile);
       // the repeat has to land while the button works (~330 ms). Playwright sends each input event only after the
       // renderer answered the previous one, which under load can be after the work, where a second order is right.
@@ -200,7 +181,6 @@ for (const locale of LOCALES) {
       await expect(lines).toHaveCount(2, { timeout: 15_000 });
       await expect(demo.getByText(t.d9rIgnored, { exact: true })).toBeVisible();
       await expect(demo).toHaveAttribute('data-orders', '1');
-      // the order itself answers in the next frame: a good INP (the ignored repeat may wait longer for its frame, and says so)
       const answered = Number(/≈(\d+)/.exec((await lines.first().textContent()) ?? '')?.[1] ?? 0);
       expect(answered, 'feedback first is a good INP').toBeLessThanOrEqual(LAB_INPUT_DELAY.GOOD);
       await expect(lines.first()).toContainText(t.vGood);
@@ -217,7 +197,7 @@ for (const locale of LOCALES) {
       const fps = labSel.fpsNumber(demo);
       await expect(fps, 'the meter counts frames').toHaveText(/^\d+$/, { timeout: 10_000 });
       const readout = () => demo.locator('.fps').evaluate(p => [p.querySelector('b')!.textContent, p.querySelector('span')!.textContent]);
-      const [n, words] = await readout(); // one read: the readout changes four times a second
+      const [n, words] = await readout();
       expect(words, 'the words agree with the number').toBe(tr('d10fps', { n: Number(n) }));
       const x = (car: Locator) => async () => (await car.boundingBox())?.x;
       expect(await changesOverTime(page, x(labSel.cssCar(demo))), 'the CSS label drives').toBe(true);
@@ -233,7 +213,6 @@ for (const locale of LOCALES) {
       // the buttons sit above the stage: on a phone pressing one scrolls it into view, and widgets only tick while
       // the stage is 60% on screen (the load gate). The visitor looks at the road again:
       await bringIntoView(stage);
-      // the chat holds the thread for 120 ms every 1.5 s: the meter, which rides the same lane, sees a frame that long
       const longest = templateRegex(tr, 'd10long', ['ms']);
       const longestMs = async () => Number(longest.exec((await demo.getByText(longest).textContent()) ?? '')?.[1]);
       await expect.poll(longestMs, { message: 'a long frame shows up', timeout: 10_000 }).toBeGreaterThanOrEqual(100);
@@ -244,7 +223,6 @@ for (const locale of LOCALES) {
       await expect(add, 'no room for a sixth').toHaveAttribute('aria-disabled', 'true');
       await expect(add).toHaveAttribute('title', t.d10full);
 
-      // one sticker comes off by itself; from the keyboard Delete takes it off and the focus moves to its neighbour
       await press(sticker(0), isMobile);
       await expect(sticker(0)).toHaveCount(0);
       await expect(demo).toHaveAttribute('data-widgets', String(widgets.length - 1));
@@ -259,7 +237,6 @@ for (const locale of LOCALES) {
       await expect(demo.getByRole('button', { name: t.d10clear, exact: true })).toBeHidden();
       await expect(add).not.toHaveAttribute('aria-disabled', 'true');
 
-      // «Стоп» holds both lanes and the meter
       const stop = demo.getByRole('button', { name: t.d10c, exact: true });
       await press(stop, isMobile);
       await expect(stop).toHaveAttribute('aria-pressed', 'true');
@@ -272,7 +249,6 @@ for (const locale of LOCALES) {
     });
 
     test('the speed demos load near the screen and do no work off screen or in a hidden tab', async ({ page, isMobile }) => {
-      // every rAF, timeout and interval callback is counted by the script that scheduled it
       await page.addInitScript(() => {
         const counts: Record<string, number> = {};
         Object.assign(window, { __work: counts });
@@ -290,7 +266,6 @@ for (const locale of LOCALES) {
       });
       await openLab(page, locale);
       // the page's own lazy chunks (Matter.js for demo 2, fetched when idle, MATTER_IDLE_MS at the latest) are in first:
-      // what loads after this is the speed demos' modules
       await waitForIdle(page, { quietMs: MATTER_IDLE_MS + 500 });
       const scripts = () => page.evaluate(() => performance.getEntriesByType('resource').filter(e => (e as PerformanceResourceTiming).initiatorType === 'script').map(e => e.name));
       const before = new Set(await scripts());
@@ -302,20 +277,18 @@ for (const locale of LOCALES) {
       expect(lazy.length, 'the demo modules are imported only once their cards come near').toBeGreaterThan(0);
       const work = () => page.evaluate(urls => urls.reduce((n, u) => n + ((window as unknown as { __work: Record<string, number> }).__work[u] ?? 0), 0), lazy);
 
-      await press(demo.getByRole('button', { name: t.d10b, exact: true }), isMobile); // a widget: an interval that busy-waits
+      await press(demo.getByRole('button', { name: t.d10b, exact: true }), isMobile);
       const onScreen = await work();
       await expect.poll(work, { message: 'on screen the demo works every frame' }).toBeGreaterThan(onScreen + 10);
 
-      // scrolled away: after the last pending note (2 s) nothing of the demos runs, the bus lane's animation is paused
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await expect.poll(() => labSel.cssCar(demo).evaluate(car => car.getAnimations()[0]?.playState), { message: 'the bus lane pauses' }).toBe('paused');
-      await page.waitForTimeout(2_500); // let the announcement scheduled on the press (2 s) fire
+      await page.waitForTimeout(2_500);
       const away = await work();
       await page.waitForTimeout(1_500);
       expect(await work(), 'no rAF, timeout or interval of the demos while off screen').toBe(away);
       expect(await changesOverTime(page, async () => labSel.jsCar(demo).evaluate(car => getComputedStyle(car).transform)), 'the GSAP label waits too').toBe(false);
 
-      // back on screen it runs again; a hidden tab stops it the same way
       await bringIntoView(labSel.stage(demo));
       await expect.poll(work, { message: 'running again on screen' }).toBeGreaterThan(away + 10);
       const setHidden = (hidden: boolean) => page.evaluate(h => {
@@ -324,7 +297,7 @@ for (const locale of LOCALES) {
         document.dispatchEvent(new Event('visibilitychange'));
       }, hidden);
       await setHidden(true);
-      await page.waitForTimeout(500); // a frame or interval already queued may still land
+      await page.waitForTimeout(500);
       const hidden = await work();
       await page.waitForTimeout(1_500);
       expect(await work(), 'nothing runs in a hidden tab').toBe(hidden);
@@ -343,7 +316,6 @@ test.describe('lab speed demos with reduced motion', () => {
 
     test(`nothing travels, metronomes and a punch strip carry the idea (${locale})`, async ({ page, isMobile }) => {
       await openLab(page, locale);
-      // demo 10: the labels stay on the line, the meter is a still strip of cells
       const demo = labSel.demo(page, t.d10t);
       await bringIntoView(labSel.stage(demo));
       await expect(demo).toHaveCSS('opacity', '1');
@@ -364,7 +336,6 @@ test.describe('lab speed demos with reduced motion', () => {
       await expect(cssSquare).toHaveCSS('animation-name', 'd10blink');
       for (const car of cars) expect(await changesOverTime(page, () => layoutOf(car)), 'still no travel').toBe(false);
 
-      // demo 8: the run works, the stamp is put down in place
       const d8 = labSel.demo(page, t.d8t);
       await bringIntoView(d8);
       await openShop(d8, d8.getByRole('button', { name: t.d8b, exact: true }), isMobile);
@@ -374,7 +345,6 @@ test.describe('lab speed demos with reduced motion', () => {
       await expect(stamp).toBeVisible();
       await expect(stamp).toHaveCSS('opacity', '1');
 
-      // demo 9: the receipt prints without motion
       const d9 = labSel.demo(page, t.d9t);
       await bringIntoView(d9);
       await press(d9.getByRole('button', { name: t.d9btn, exact: true }), isMobile);

@@ -51,7 +51,6 @@ export default defineConfig({
 
   webServer: [
     {
-      // the Telegram Bot API stand-in (tests/e2e/support/mock-telegram.mjs): the brief form delivers here
       command: 'node tests/e2e/support/mock-telegram.mjs',
       url: `${MOCK_TELEGRAM_URL}/__health`,
       reuseExistingServer: true,
@@ -64,7 +63,6 @@ export default defineConfig({
       url: BASE_URL,
       reuseExistingServer: true,
       timeout: 120_000,
-      // fake secrets of the brief form and the mock as the Bot API (tests/e2e/support/brief-env.ts)
       // CASE_FIXTURES: the case-page templates at /test-fixtures/case/<id> (src/app/[locale]/test-fixtures), e2e only
       env: { ...BRIEF_SERVER_ENV, CASE_FIXTURES: '1' },
       stdout: 'ignore',

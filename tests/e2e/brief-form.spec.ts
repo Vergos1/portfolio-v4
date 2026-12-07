@@ -13,50 +13,32 @@ import {
 import { briefBody, forgedPayload, messagesWith, postBrief, solvedPayload, waitOutFillTime } from './support/brief-api';
 import { TELEGRAM_DOWN, TEST_SECRETS } from './support/brief-env';
 
-/* The brief form on the home page (#contact) and on /contact, in both languages (regression list:
-   «анкета зі стадіями й модалкою»). It checks the fields by the server's own rules, slaps on an error cat that
-   escalates with failed tries, solves an ALTCHA proof of work, POSTs to /api/brief and, once the server confirms
-   delivery to Telegram (here a local mock, tests/e2e/support/mock-telegram.mjs), stamps «ПРИЙНЯТО» and opens a
-   thank-you card. The endpoint itself is attacked directly at the end of the file.
-   Every test also fails on any console error or uncaught page error (the `page` fixture). */
-
 /* Generous waits: with the suite running in parallel a busy machine can freeze a page's frames for
    seconds, and the card opens only after the stamp animation. Waiting longer costs nothing when all is well. */
 const expect = baseExpect.configure({ timeout: 15_000 });
-test.describe.configure({ timeout: 90_000 }); // the home page is heavy and the escalation test submits eight times
+test.describe.configure({ timeout: 90_000 });
 
-/** A visitor with a valid brief, per site language. */
 const VISITOR: Record<Locale, Record<Field, string>> = {
   uk: { name: 'Олена Коваль', email: 'olena.koval@example.com', msg: 'Потрібен лендинг для пекарні до весни, з меню й мапою.' },
   en: { name: 'Olena Koval', email: 'olena.koval@example.com', msg: 'I need a landing page for a bakery by spring, with a menu and a map.' },
 };
-/** The same brief with a tag of its own in the message: the way to find it in the mock Telegram. */
 const tagged = (v: Record<Field, string>, tag = `e2e-${randomUUID()}`) => ({ ...v, msg: `${v.msg} #${tag}`, tag });
-/** The path the brief names in its Telegram message. */
 const pathOf = (place: FormPlace, locale: Locale) => `${locale === 'en' ? '/en' : ''}${place === 'contact' ? '/contact' : ''}` || '/';
 
-/** Spec: after 1–2 failed tries the first cat, after 3–4 the second, from the 5th the third (pictures and texts: ERROR_CAT_STAGES). */
 const STAGE_AFTER_TRY = [0, 0, 1, 1, 2] as const;
 type Stage = (typeof ERROR_CAT_STAGES)[number];
 
-/** The kitten on the thank-you card. */
 const THANKS_PICTURE = `${MEMES_PATH}/${MEME.thanks}.jpg`;
 
-/** How long something that must not happen gets to happen anyway (a valid send stamps at once and opens the card in ~1 s). */
 const NOTHING_HAPPENS_MS = 1_500;
-/** Smooth scrolling (Lenis) visibly moves the page well within this time. */
 const SCROLL_SETTLE_MS = 700;
 
-/* ---------- steps ---------- */
-
-/** Tap on touch devices, click elsewhere: the way a visitor presses a button. */
 const press = (target: Locator, touch: boolean) => (touch ? target.tap() : target.click());
 
 async function fillBrief(form: BriefForm, data: Partial<Record<Field, string>>) {
   for (const k of FIELDS) if (data[k] !== undefined) await form.field[k].fill(data[k]);
 }
 
-/** Inline errors: shown, announced (aria-describedby) and flagged (aria-invalid) on exactly the `invalid` fields. */
 async function expectFieldErrors(form: BriefForm, invalid: readonly Field[]) {
   for (const k of FIELDS) {
     const message = form.t[FIELD_ERROR[k]];
@@ -71,12 +53,10 @@ async function expectFieldErrors(form: BriefForm, invalid: readonly Field[]) {
   }
 }
 
-/** The error cat of `stage` is on the form with its own picture (loaded) and caption; the other cats are not. Returns the picture seen. */
 async function expectErrorCat(form: BriefForm, stage: Stage, caption: string): Promise<string> {
   const cat = form.picture(form.t[stage.alt]);
   await expect(cat).toBeVisible();
-  await cat.scrollIntoViewIfNeeded(); // the sticker has its own place in the send row, beside the button; look at it
-  // it never lies on a field, an error text or the form's heading (once it has landed: it flies in for .35 s)
+  await cat.scrollIntoViewIfNeeded();
   await expect.poll(() => cat.evaluate(img => {
     const fig = img.closest('.errmeme')!, f = fig.closest('form')!, c = fig.getBoundingClientRect();
     return [...f.querySelectorAll<HTMLElement>('input:not([type=hidden]):not(.hp), textarea, .err, .hd h2, .hd h3, label, altcha-widget')]
@@ -91,11 +71,9 @@ async function expectErrorCat(form: BriefForm, stage: Stage, caption: string): P
   return shownPicture(cat);
 }
 
-/** Text of the 5th+ caption: names exactly the `invalid` fields, in form order. */
 const lastCaption = (form: BriefForm, invalid: readonly Field[]) =>
   fillIn(form.t.errCap5, { fields: FIELDS.filter(k => invalid.includes(k)).map(k => form.t[FIELD_NAME[k]]).join(', ') });
 
-/** The page behind the card stays put whatever the visitor does (wheel / PageUp·PageDown, or a finger drag). */
 async function expectScrollLocked(page: Page, touch: boolean) {
   const before = await scrollTop(page);
   await tryToScroll(page, { touch, direction: before > 300 ? -1 : 1 });
@@ -103,10 +81,6 @@ async function expectScrollLocked(page: Page, touch: boolean) {
   expect(await scrollTop(page), 'the page behind the open card must not scroll').toBe(before);
 }
 
-/**
- * The same gestures scroll the page again (also proves they would have scrolled it while the card was open).
- * A gesture lost by a frozen page is repeated; a page that never scrolls still fails.
- */
 async function expectScrollFree(page: Page, touch: boolean) {
   const before = await scrollTop(page);
   await expect(async () => {
@@ -115,7 +89,6 @@ async function expectScrollFree(page: Page, touch: boolean) {
   }, 'the page scrolls again once the card is closed').toPass({ timeout: 15_000 });
 }
 
-/** Ways to close the thank-you card besides Esc (one brief per visit, so each gets its own page). */
 const CLOSERS = {
   'close button': ({ form, touch }) => press(form.closeButton, touch),
   '× button': ({ form, touch }) => press(form.closeCross, touch),
@@ -125,17 +98,11 @@ const CLOSERS = {
 const describeRequest = (r: Request) => `${r.method()} ${r.resourceType()} ${r.url()}${r.postData() ? ` body=${r.postData()}` : ''}`;
 const safeDecode = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 
-/* ---------- tests ---------- */
-
 for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
   for (const locale of LOCALES) {
     test.describe(`brief form: ${place} page (${locale})`, () => {
       const you = VISITOR[locale];
 
-      /**
-       * Open the page with the form, hydrated (an unhydrated form would submit natively), and scroll down to it
-       * like a visitor; it flies in on the way, so wait until it stands still before touching it.
-       */
       async function open(page: Page): Promise<BriefForm> {
         await visit(page, locale, FORM_PLACES[place].route);
         await waitForIdle(page, { timeout: 30_000 });
@@ -147,7 +114,6 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
 
       if (place === 'contact') test('a refused spam check says so in the site\'s words, never the server\'s «Error: Server responded with 503»', async ({ page }) => {
         await page.route(`**${BRIEF_API.challenge}*`, route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"ok":false}' }));
-        // the browser logs the refused request itself, and the widget its own failure
         allowConsole(page, failedResource(BRIEF_API.challenge, 503), /^ALTCHA .*verification failed/);
         const form = await open(page);
         await form.field.name.focus(); // the first focus in the form starts the check
@@ -176,7 +142,6 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         expect(pictures, 'three different cats').toHaveLength(3);
         expect(captions, 'three different captions').toHaveLength(3);
 
-        // from the 5th try on, the caption lists what is still wrong right now, nothing more
         const last = ERROR_CAT_STAGES[STAGE_AFTER_TRY[STAGE_AFTER_TRY.length - 1]];
         const steps: { fill: Partial<Record<Field, string>>; invalid: Field[] }[] = [
           { fill: { name: you.name }, invalid: ['email', 'msg'] },
@@ -202,7 +167,6 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         await fillBrief(form, brief);
         for (const line of form.stamp) expect(await seenOpacity(line), 'no stamp before sending').toBe(0);
 
-        // record every request from the click until the card is up and the page is quiet again
         await form.submit.scrollIntoViewIfNeeded();
         await waitForIdle(page);
         const url = page.url();
@@ -222,7 +186,6 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         await waitForIdle(page);
         page.off('request', record);
 
-        // exactly one POST, to our own endpoint and with the spam check's payload; besides it only pictures and a challenge;
         // nothing to other sites, nothing typed in a URL, no navigation. The browser's own fetch of the tab icon does not count.
         const icons = new Set(await tabIcons(page));
         const origin = new URL(url).origin;
@@ -239,7 +202,6 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
           'what the visitor typed never goes into a URL').toEqual([]);
         expect(page.url(), 'no navigation').toBe(url);
 
-        // the owner gets it: one message, to the configured chat, readable, as HTML
         const inbox = await messagesWith(request, brief.tag);
         expect(inbox, 'one message in Telegram').toHaveLength(1);
         const [message] = inbox;
@@ -249,7 +211,6 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         expect(message.text).toContain(`Сторінка ${pathOf(place, locale)} · мова ${locale}`);
         expect(message.text).toMatch(/\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2} \(Київ\)/);
 
-        // no cookies, from any response
         expect(await page.context().cookies(), 'cookies in the browser').toEqual([]);
         const setCookie = (await Promise.all(responses.map(async r => ((await r.headerValue('set-cookie')) ? r.url() : null)))).filter(Boolean);
         expect(setCookie, 'responses that set a cookie').toEqual([]);
@@ -279,10 +240,9 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
       test('a filled honeypot blocks the submission', async ({ page, isMobile }) => {
         const form = await open(page);
         await fillBrief(form, you);
-        await form.honeypot.fill('https://spam.example'); // what a bot does with every field
+        await form.honeypot.fill('https://spam.example');
         await press(form.submit, isMobile);
 
-        // nothing at all happens: no stamp, no card, no errors, no cat, the button stays on.
         // A negative check: wait as long as a real send needs (stamp at once, card in ~1 s; both stay once shown)
         await page.waitForTimeout(NOTHING_HAPPENS_MS);
         expect(await form.dialog.isVisible(), 'thank-you card').toBe(false);
@@ -291,7 +251,6 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         await expect(form.picture(form.t[ERROR_CAT_STAGES[0].alt])).toBeHidden();
         await expect(form.submit).toBeEnabled();
 
-        // control: the same brief without the honeypot goes through
         await form.honeypot.fill('');
         await press(form.submit, isMobile);
         await expect(form.dialog).toBeVisible();
@@ -337,14 +296,14 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         await expect(form.closeButton).toBeFocused();
         await expect(form.kitten).toBeVisible();
         expect(await seenOpacity(form.kitten), 'the kitten is there at once').toBe(1);
-        await expectScrollLocked(page, isMobile); // no smooth-scroll library here: only the page lock holds it
+        await expectScrollLocked(page, isMobile);
         await press(form.closeButton, isMobile);
         await expect(form.dialog).toBeHidden();
         await expectScrollFree(page, isMobile);
       });
 
       test('Telegram down: the form shows its error state and keeps the brief; a retry goes through', async ({ page, isMobile, request }) => {
-        allowConsole(page, failedResource(BRIEF_API.submit, 502)); // the browser logs the refused POST
+        allowConsole(page, failedResource(BRIEF_API.submit, 502));
         const form = await open(page);
         const brief = tagged(you);
         await fillBrief(form, { ...brief, msg: `${brief.msg} ${TELEGRAM_DOWN}` });
@@ -359,7 +318,6 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         await expect(form.field.msg, 'the brief is still there').toHaveValue(`${brief.msg} ${TELEGRAM_DOWN}`);
         expect(await messagesWith(request, brief.tag), 'nothing reached Telegram').toEqual([]);
 
-        // Telegram is back (the brief no longer trips the mock): the same form sends it
         await fillBrief(form, { msg: brief.msg });
         await press(form.submit, isMobile);
         await expect(form.dialog).toBeVisible();
@@ -378,13 +336,11 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         await expect(email).toHaveAttribute('spellcheck', 'false');
         await expect(msg).toHaveAttribute('maxlength', String(BRIEF_LIMITS.message.max));
 
-        // Tab through the empty form: nothing to complain about yet
         await name.focus();
         await page.keyboard.press('Tab');
         await page.keyboard.press('Tab');
         await expectFieldErrors(form, []);
 
-        /** Type a value, leave the field, see whether its error shows. */
         const check = async (k: Field, value: string, valid: boolean) => {
           await form.field[k].fill(value);
           await form.field[k].blur();
@@ -397,23 +353,20 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         for (const v of ['Д’Арк-Ковальчук О.', 'Ołeh ʼO\'Brien', '李小龙', 'Zoë  Saldaña', 'Їжак']) await check('name', v, true);
         for (const v of ['name@domain', 'a b@c.ua', 'a@@b.ua', '@b.ua', 'a@b..ua', 'a@.b.ua', `${'x'.repeat(65)}@b.ua`]) await check('email', v, false);
         for (const v of ['x@y.z', 'олена@приклад.укр', 'o.koval+brief@sub.example.com.ua', ' padded@example.com ']) await check('email', v, true);
-        await check('msg', 'Коротко й ясно, ok', false); // 18 characters
+        await check('msg', 'Коротко й ясно, ok', false);
         await check('msg', 'Сайт для пекарні, до весни', true);
 
-        // after an error, the field is rechecked on every keystroke: the error goes the moment it is right
         await check('name', 'Ю', false);
         await name.press('End');
         await name.pressSequentially('р');
         await expect(form.text(form.t.errName), 'cleared while typing, no blur needed').toBeHidden();
         await expect(name).toHaveAttribute('aria-invalid', 'false');
 
-        // the browser caps every field at its limit, typing and pasting alike
         await name.fill('');
         await name.focus();
         await page.keyboard.insertText('Я'.repeat(BRIEF_LIMITS.name.max + 20));
         await expect(name).toHaveValue('Я'.repeat(BRIEF_LIMITS.name.max));
 
-        // characters left: hidden until close to the limit, then counting down to 0
         const left = (n: number) => form.text(plural(form.t.fLeft, n, locale));
         await msg.fill('');
         await msg.focus();
@@ -460,7 +413,6 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         expect(full.h).toBeLessThan(343);
         expect(full.scroll, 'the rest scrolls inside').toBeGreaterThan(full.client);
 
-        // the wheel over the field scrolls the field, not the page (a mouse wheel: desktop)
         if (isMobile) return;
         await box.evaluate(el => { el.scrollTop = 0; });
         await box.scrollIntoViewIfNeeded();
@@ -470,7 +422,7 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
         await page.mouse.wheel(0, 400);
         await expect.poll(async () => (await size()).top, { message: 'the field scrolled' }).toBeGreaterThan(0);
-        await page.waitForTimeout(SCROLL_SETTLE_MS); // a negative check: give smooth scrolling time to move the page
+        await page.waitForTimeout(SCROLL_SETTLE_MS);
         expect(await scrollTop(page), 'the page stayed').toBe(pageY);
       });
 
@@ -490,14 +442,10 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
   }
 }
 
-/* ---------- the endpoint, attacked directly ---------- */
-
 test.describe('brief endpoint', () => {
-  // HTTP only, the same for every screen: once is enough
   test.beforeEach(({ isMobile }) => { test.skip(isMobile, 'no browser involved'); });
   test.describe.configure({ timeout: 120_000 });
 
-  /** A delivered brief: solved challenge, the fill time waited out, posted; resolves to the tag in its message. */
   async function deliver(request: Parameters<typeof postBrief>[0], baseURL: string, over: Parameters<typeof briefBody>[0] = {}) {
     const ip = visitorIp(), tag = `e2e-${randomUUID()}`;
     const { payload, receivedAt } = await solvedPayload(request, ip);
@@ -552,7 +500,6 @@ test.describe('brief endpoint', () => {
 
     const expired = await forgedPayload({ issuedAt: Date.now() - 10 * 60_000, expiresAt: Date.now() - 60_000 });
     expect((await postBrief(request, baseURL!, briefBody({ altcha: expired }), { ip: ip() })).status(), 'expired').toBe(400);
-    // control: the untouched payload still goes through
     expect((await postBrief(request, baseURL!, briefBody({ altcha: payload }), { ip: ip() })).status(), 'control').toBe(200);
   });
 
@@ -562,7 +509,7 @@ test.describe('brief endpoint', () => {
     const tag = `e2e-${randomUUID()}`;
     const body = (altcha: string) => briefBody({ message: `Швидко-швидко, але чесно #${tag}`, altcha });
     const now = Date.now(), expiresAt = now + 5 * 60_000;
-    const justIssued = await forgedPayload({ issuedAt: Date.now() + 60_000, expiresAt }); // the server sees no time since issue
+    const justIssued = await forgedPayload({ issuedAt: Date.now() + 60_000, expiresAt });
     expect((await postBrief(request, baseURL!, body(justIssued), { ip: visitorIp() })).status(), 'within the minimum').toBe(400);
     const issuedEarlier = await forgedPayload({ issuedAt: Date.now() - BRIEF_MIN_FILL_MS - 1000, expiresAt });
     expect((await postBrief(request, baseURL!, body(issuedEarlier), { ip: visitorIp() })).status(), 'after the minimum').toBe(200);
@@ -586,7 +533,6 @@ test.describe('brief endpoint', () => {
   test('the schema: unknown fields, over-long and wrong values are refused; any script and apostrophes in names pass', async ({ request, baseURL }) => {
     const status = async (over: Record<string, unknown>) =>
       (await postBrief(request, baseURL!, { ...briefBody({ altcha: 'x' }), ...over }, { ip: visitorIp() })).status();
-    // refused by the schema (400) before the spam check is even looked at
     const bad: [string, Record<string, unknown>][] = [
       ['an unknown field', { phone: '+380000000000' }],
       ['name over 100', { name: 'Я'.repeat(BRIEF_LIMITS.name.max + 1) }],
@@ -609,7 +555,6 @@ test.describe('brief endpoint', () => {
       ['a number for a name', { name: 42 }],
     ];
     for (const [what, over] of bad) expect(await status(over), what).toBe(400);
-    // names in any script, with apostrophes, and a Unicode email: delivered for real
     for (const name of ['Д’Арк-Ковальчук О.', 'Ołeh ʼO\'Brien', '李小龙', 'Zoë Saldaña']) {
       const { res } = await deliver(request, baseURL!, { name, email: 'олена@приклад.укр' });
       expect(res.status(), name).toBe(200);
@@ -629,13 +574,11 @@ test.describe('brief endpoint', () => {
     const sixth = await postBrief(request, baseURL!, { nope: 6 }, { ip });
     expect(sixth.status()).toBe(429);
     expect(Number(sixth.headers()['retry-after'])).toBeGreaterThan(0);
-    // another address is not affected
     expect((await postBrief(request, baseURL!, { nope: 7 }, { ip: visitorIp() })).status()).toBe(400);
     // only the trusted hop's entry counts (TRUSTED_PROXY_HOPS=1, the last one): an address the visitor puts in front,
     // or Vercel's and nginx's own headers sent by the visitor to a server that is not behind them, change nothing
     const forged = { 'x-real-ip': visitorIp(), 'x-vercel-forwarded-for': visitorIp() };
     expect((await postBrief(request, baseURL!, { nope: 8 }, { ip: `${visitorIp()}, ${ip}`, headers: forged })).status(), 'forged headers').toBe(429);
-    // challenges have their own limit
     let last = 0;
     for (let i = 0; i < 31; i++) last = (await request.get(BRIEF_API.challenge, { headers: { 'x-forwarded-for': ip } })).status();
     expect(last, 'the 31st challenge').toBe(429);
@@ -643,7 +586,6 @@ test.describe('brief endpoint', () => {
 
   test('the secrets never reach a client bundle or a response', async ({ request, baseURL }) => {
     const secrets = Object.values(TEST_SECRETS);
-    // every file the browser can load: .next/static (JS, CSS, media)
     const files: string[] = [];
     const walk = async (dir: string) => {
       for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -657,7 +599,6 @@ test.describe('brief endpoint', () => {
       const text = await readFile(file, 'latin1');
       for (const s of secrets) expect(text.includes(s), `${s.slice(0, 12)}… in ${file}`).toBe(false);
     }
-    // and nothing the server answers: pages with the form, a challenge, a brief's response
     const challenge = await request.get(BRIEF_API.challenge, { headers: { 'x-forwarded-for': visitorIp() } });
     const bodies = [await challenge.text(), await (await request.get('/')).text(), await (await request.get('/en/contact')).text()];
     const { res } = await deliver(request, baseURL!);
