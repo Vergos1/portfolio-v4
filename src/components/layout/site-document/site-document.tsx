@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Locale } from '@/i18n/routing';
+import { Analytics } from '@vercel/analytics/next';
 import { ClientMessages } from '@/i18n/client-messages';
 import { fontVars } from '@/config/fonts';
 import { CATS_BOOT_SCRIPT, THEME_BOOT_SCRIPT, TOAST_BOX_ID } from '@/constants';
@@ -37,6 +38,7 @@ export function SiteDocument({ locale, children }: { locale: Locale; children: R
               already know, so it is here from the start (WCAG 4.1.3) */}
           <div className="toastbox" id={TOAST_BOX_ID} role="status" aria-live="polite" />
         </ClientMessages>
+        <Analytics />
       </body>
     </html>
   );
