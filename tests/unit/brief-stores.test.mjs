@@ -1,12 +1,9 @@
-/* Unit tests of the brief's anti-spam pieces that need no server: whose address a request is counted under, the
-   in-memory rate limit and replay store, and the Upstash adapters against stand-ins for the Upstash clients.
-   Plain Node (node:test, type stripping) with the react-server condition, so `import 'server-only'` resolves to its
-   empty build as in Next.js: npm run test:unit. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clientIp, readIpTrust, SHARED_IP_KEY, trustsProxyHeaders } from '../../src/server/client-ip.ts';
 import { MemorySlidingWindow, UpstashSlidingWindow } from '../../src/server/rate-limit.ts';
 import { MemoryReplayStore, RedisReplayStore } from '../../src/server/replay-store.ts';
+import { readRedisEnv } from '../../src/server/redis-env.ts';
 
 const headers = (h) => new Headers(h);
 
@@ -84,4 +81,12 @@ test('Upstash sliding window: success passes, a refusal says when to retry, an u
   const down = new UpstashSlidingWindow({ limit: async () => { throw new Error('down'); } }, () => { told++; });
   assert.deepEqual(await down.hit('k'), { ok: true });
   assert.equal(told, 1);
+});
+
+test('Redis credentials: the UPSTASH_REDIS_REST_* pair, or the KV_REST_API_* pair of the Vercel integration', () => {
+  assert.deepEqual(readRedisEnv({ UPSTASH_REDIS_REST_URL: ' https://a.example ', UPSTASH_REDIS_REST_TOKEN: 't1' }), { url: 'https://a.example', token: 't1' });
+  assert.deepEqual(readRedisEnv({ KV_REST_API_URL: 'https://b.example', KV_REST_API_TOKEN: 't2' }), { url: 'https://b.example', token: 't2' });
+  // our own names win, and the two pairs are never mixed
+  assert.deepEqual(readRedisEnv({ UPSTASH_REDIS_REST_URL: 'https://a.example', KV_REST_API_URL: 'https://b.example', KV_REST_API_TOKEN: 't2' }), { url: 'https://a.example', token: '' });
+  assert.deepEqual(readRedisEnv({}), { url: '', token: '' });
 });

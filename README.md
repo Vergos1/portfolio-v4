@@ -145,7 +145,7 @@ Without these variables the form answers 503 and the rest of the site works as u
 
 The form keeps its rate limits (5 briefs and 30 challenges per 10 minutes per visitor) and used ALTCHA challenges in a store:
 
-- **Upstash Redis** — set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (Upstash console → your database → REST API). **Required on Vercel**, where functions run in several instances and start cold.
+- **Upstash Redis** — set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (Upstash console → your database → REST API); the `KV_REST_API_URL` and `KV_REST_API_TOKEN` that the Vercel Marketplace integration creates work too. **Required on Vercel**, where functions run in several instances and start cold.
 - **Process memory** — used when Upstash is not set. Fine for `next dev`, the e2e server and a single `next start`.
 
 Visitor addresses are never stored, only a keyed one-way hash of them.

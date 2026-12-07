@@ -4,6 +4,7 @@ import { Redis } from '@upstash/redis';
 import { BRIEF_RATE } from '@/constants';
 import { logWarn } from './log';
 import { MemorySlidingWindow, UpstashSlidingWindow, type RateLimiter } from './rate-limit';
+import { readRedisEnv } from './redis-env';
 import { MemoryReplayStore, RedisReplayStore, type ReplayStore } from './replay-store';
 
 export type BriefStores = {
@@ -45,7 +46,7 @@ function redisStores(url: string, token: string): BriefStores {
 }
 
 export function createBriefStores(env: Record<string, string | undefined> = process.env): BriefStores {
-  const url = env.UPSTASH_REDIS_REST_URL?.trim() ?? '', token = env.UPSTASH_REDIS_REST_TOKEN?.trim() ?? '';
+  const { url, token } = readRedisEnv(env);
   if (url && token) {
     if (/^https:\/\/[^/?#]+\/?$/.test(url)) return redisStores(url, token);
     logWarn('not configured', { missing: 'UPSTASH_REDIS_REST_URL' }); // a typo must not send the token over plain http
