@@ -5,13 +5,6 @@
 .pg-contact .ct .side .ringrow{display:flex;align-items:center;gap:22px}
 .pg-contact .ct .side .ringrow p{margin:0;font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;line-height:1.5;max-width:22ch}
 .pg-contact .ct form.anketa{grid-column:span 7;background:var(--paper2)}
-.pg-contact .radios{display:flex;flex-wrap:wrap;gap:10px}
-.pg-contact .radios label{position:relative;cursor:pointer}
-.pg-contact .radios input{position:absolute;opacity:0;width:1px;height:1px}
-.pg-contact .radios span{display:inline-block;border:var(--line);padding:9px 14px;font-family:var(--mono);font-size:13px;font-weight:700;background:var(--paper);transition:background .2s, transform .25s cubic-bezier(.3,1.6,.5,1)}
-.pg-contact .radios input:checked + span{background:var(--lime);color:var(--on-accent);transform:rotate(-2deg) scale(1.04)}
-.pg-contact .radios input:focus-visible + span{outline:3px solid var(--focus);outline-offset:3px}
-@media (max-width:700px){.pg-contact .radios label{display:inline-flex;align-items:center;min-height:44px}}
 .pg-contact .two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
 .pg-contact .done .meme{display:block;margin:18px auto 4px;max-width:220px;rotate:3deg}
 .pg-contact .done .meme figcaption{font-size:12px}

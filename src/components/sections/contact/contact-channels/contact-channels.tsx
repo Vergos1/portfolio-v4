@@ -23,7 +23,7 @@ export async function ContactChannels({ locale }: { locale: Locale }) {
                 the space keeps the two apart in the link's text, as the line break does in the prototype */}
             <a className="ringbtn" href="#form" aria-label={t('ringLabel')}>
               <b>{t('ringB')}</b>{' '}
-              <svg viewBox="0 0 170 170" aria-hidden="true" className="ring"><defs><path id="rp-ct" d="M85,85 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0" /></defs><text><textPath href="#rp-ct">{t('ring')}</textPath></text></svg>
+              <svg viewBox="0 0 170 170" aria-hidden="true" className="ring"><defs><path id="rp-ct" d="M85,85 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0" /></defs><text><textPath href="#rp-ct" textLength="428" lengthAdjust="spacing">{t('ring')}</textPath></text></svg>
             </a>
             <p>{t('ringNote')}</p>
           </div>

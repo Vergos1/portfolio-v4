@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { NAV, STATIC_PATHS, TIME_ZONE, caseTitle } from '@/config';
-import { JUMP_GAP, LOGO_CLICKS, MEME, RAIN_COUNT, TOC_JUMP_OFFSET } from '@/constants';
+import { HEADER_ID, JUMP_GAP, LOGO_CLICKS, MEME, RAIN_COUNT, TOC_JUMP_OFFSET } from '@/constants';
 import { PROJECTS } from '@/content/projects';
 import {
   test, expect, allowConsole, failedResource, LOCALES, MESSAGES, path, reducedMotion, sel, setCats, visit, waitForIdle,
@@ -330,6 +330,23 @@ test.describe('header on scroll', () => {
 
     await wheel(page, -1);
     await expect(header(page), 'back as soon as the visitor scrolls up').toBeInViewport({ ratio: 1 });
+  });
+
+  test('a few pixels of tremor against the direction do not make it flicker', async ({ page }) => {
+    await visit(page, 'uk', '/');
+    await ready(page);
+    await wheel(page, 800);
+    await expect(header(page)).not.toBeInViewport({ timeout: 3_000 });
+
+    const hidden = () => page.evaluate(id => document.getElementById(id)!.classList.contains('hide'), HEADER_ID);
+    const y = await page.evaluate(() => scrollY);
+    for (const nudge of [-3, 4, -5, 3, -4]) {
+      await page.evaluate(([to]) => scrollTo(0, to), [y + nudge]);
+      await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      expect(await hidden(), `a ${nudge}px twitch at ${y}px`).toBe(true);
+    }
+    await wheel(page, -1);
+    await expect(header(page), 'a real run up brings it back').toBeInViewport({ ratio: 1 });
   });
 });
 

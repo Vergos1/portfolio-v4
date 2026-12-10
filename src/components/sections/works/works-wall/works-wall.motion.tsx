@@ -26,6 +26,8 @@ export function WorksWallMotion({ root }: { root: HTMLDivElement }) {
     const landStamp = (c: HTMLElement) => { const land = stamps.get(c); stamps.delete(c); land?.(); };
 
     const setCount = (to: number) => {
+      // the same number again (one bot, one site…) is no news: it stays put instead of jumping
+      if (Number(count.textContent) === to && !counter?.isActive()) return;
       if (reduce) { count.textContent = pad(to); return; }
       counter?.kill();
       const o = { v: Number(count.textContent) };

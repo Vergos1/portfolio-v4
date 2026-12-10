@@ -40,7 +40,7 @@
     "footA": "© 2026 Ihor Yanchuk, Vinnytsia.",
     "footNav": "Pages",
     "footContact": "Contact",
-    "footB": "Photos in the project covers: Rob Ellis, mpardo.photo, Joost J. Bakker, Zoltan Kluger, User:Mattes, Heather McCall, Carol M. Highsmith, Daniel Ruswick, Alorin, Kim Sanso, MarkSweep, Banalities and other Wikimedia Commons authors (CC0, CC BY, public domain), full list on the privacy page. Fonts: Fixel by MacPaw, Dela Gothic One, Source Serif 4, JetBrains Mono (SIL OFL 1.1).",
+    "footB": "Photos in the project covers: Rob Ellis, mpardo.photo, Joost J. Bakker, Zoltan Kluger, User:Mattes, Heather McCall, Carol M. Highsmith, Daniel Ruswick, Alorin, Kim Sanso, MarkSweep, Banalities and other Wikimedia Commons authors (CC0, CC BY, public domain), full list on the privacy page. Fonts: Fixel by MacPaw, Dela Gothic One, Source Serif 4, Sofia Sans Condensed, JetBrains Mono (SIL OFL 1.1).",
     "speedLead": "This site:",
     "speedValue": "Lighthouse {score} / LCP {lcp} s",
     "speedSource": "{source, select, psi {PageSpeed Insights, mobile} other {local Lighthouse, mobile}}, {date}",
@@ -80,7 +80,13 @@
     },
     "close": "Close",
     "skip": "Skip to content",
-    "nav404Href": "/oops"
+    "nav404Href": "/oops",
+    "consentTitle": "May I count your visit?",
+    "consentText": "Google Analytics uses cookies so I can see what gets read here. Nothing runs until you say yes.",
+    "consentMore": "Privacy",
+    "consentYes": "Sure",
+    "consentNo": "No, thanks",
+    "cookies": "Cookies"
   },
   "press": {
     "built": "BUILT IN",
@@ -118,7 +124,7 @@
     "fMsg": "A few sentences about the task and timing",
     "fProto": "The brief goes straight to my Telegram; the site doesn’t keep it.",
     "fSend": "Send the brief",
-    "fDone": "Brief received. I’ll reply by email within a working day.",
+    "fDone": "Brief received. I’ll reply within a working day.",
     "close": "Close",
     "okAlt": "A kitten holding out a rose",
     "okCap": "Thanks for reading all the way to the button. This is for you.",
@@ -148,7 +154,24 @@
     "powExpired": "The check expired. Click again.",
     "powRequired": "Check first",
     "powWait": "Checking… please wait.",
-    "powNote": "Spam check: your browser solves a small ALTCHA puzzle. No cookies, no tracking."
+    "powNote": "Spam check: your browser solves a small ALTCHA puzzle. No cookies, no tracking.",
+    "fVia": "How should I reply",
+    "vEmail": "Email",
+    "vTelegram": "Telegram",
+    "vWhatsapp": "WhatsApp",
+    "vOther": "Other",
+    "fTelegram": "Your Telegram",
+    "fTelegramPh": "@username or number",
+    "fWhatsapp": "WhatsApp number",
+    "fWhatsappPh": "+380 67 123 45 67",
+    "fOther": "How to reach you",
+    "fOtherPh": "Viber, Signal, LinkedIn…",
+    "errTelegram": "A username (5–32 letters, digits or _) or a phone number",
+    "errPhone": "Needs a number, like +380 67 123 45 67",
+    "errOther": "Tell me how to reach you",
+    "errF_telegram": "Telegram",
+    "errF_whatsapp": "number",
+    "errF_other": "contact"
   },
   "home": {
     "title": "Ihor Yanchuk — frontend developer in Vinnytsia, Next.js & Shopify",
@@ -510,7 +533,7 @@
     "fMsgPh": "What we’re building, for whom and by when",
     "fProto": "The brief goes straight to my Telegram; the site doesn’t keep it. By pressing the button you agree to the privacy policy.",
     "fSend": "Send the brief",
-    "fDone": "Brief received. I’ll email you within a working day and suggest a time for a call.",
+    "fDone": "Brief received. I’ll get back to you within a working day and suggest a time for a call.",
     "okAlt": "A kitten holding out a rose",
     "okCap": "Thanks for reading all the way to the button. This is for you.",
     "errCap": "Don’t panic, it’s just a few red fields.",
@@ -525,7 +548,7 @@
     "nxB": "NEXT",
     "nxLead": "After the brief it’s simple, with no extra calls.",
     "n1h": "I reply",
-    "n1": "Within a working day I email you, clarify a couple of details and suggest a time for a call.",
+    "n1": "Within a working day I write to you the way you chose, clarify a couple of details and suggest a time for a call.",
     "n2h": "A one-hour call",
     "n2": "We go through the task and competitors. The next day I send a plan, a timeline and a fixed quote.",
     "n3h": "Contract and kick-off",
@@ -1066,10 +1089,10 @@
     "tldrL": "In short",
     "updated": "Updated 7 December 2026",
     "tldr": [
-      "The only personal details the site collects are the ones you type into the brief yourself: your name, email and a note about the task.",
+      "The only personal details the site collects are the ones you type into the brief yourself: your name, a way to reply (email, Telegram, phone) and a note about the task.",
       "I need it to reply to you. I don’t sell it, share it for ads or add you to newsletters.",
       "A brief from the site arrives in my Telegram; the site itself doesn’t keep it. Correspondence is kept for up to 12 months, then deleted. Sooner if you ask.",
-      "Visits are counted by Vercel Web Analytics, anonymously and without cookies. Spam protection uses no cookies or third-party trackers either."
+      "Visits are counted by Vercel Web Analytics, anonymously and without cookies. Spam protection uses no cookies either. Google Analytics runs only with your consent."
     ],
     "sections": [
       [
@@ -1078,7 +1101,7 @@
       ],
       [
         "What the brief collects",
-        "<div class=\"tbl\"><table><thead><tr><th>Field</th><th>Why</th><th>Required</th></tr></thead><tbody><tr><td>Name</td><td>To know what to call you</td><td>yes</td></tr><tr><td>Email</td><td>To reply</td><td>yes</td></tr><tr><td>Task type, budget, timing</td><td>To prepare for the call</td><td>no</td></tr><tr><td>Note about the task</td><td>To understand what you need</td><td>yes</td></tr></tbody></table></div><p>Nothing else: no phone, address or documents. If you email me or write on Telegram, I see what anyone you write to sees: your address or handle and the message.</p>"
+        "<div class=\"tbl\"><table><thead><tr><th>Field</th><th>Why</th><th>Required</th></tr></thead><tbody><tr><td>Name</td><td>To know what to call you</td><td>yes</td></tr><tr><td>Contact: email, Telegram or phone</td><td>To reply</td><td>yes</td></tr><tr><td>Task type, budget, timing</td><td>To prepare for the call</td><td>no</td></tr><tr><td>Note about the task</td><td>To understand what you need</td><td>yes</td></tr></tbody></table></div><p>Nothing else: no phone, address or documents. If you email me or write on Telegram, I see what anyone you write to sees: your address or handle and the message.</p>"
       ],
       [
         "Why, and on what basis",
@@ -1086,15 +1109,15 @@
       ],
       [
         "Where it’s stored, and for how long",
-        "<p>The site doesn’t keep your brief: the server passes it straight to my Telegram through a bot and writes nothing to a database, files or logs. The message sits in my Telegram account, which only I can access. I reply by email; my email provider runs its data centres in the EU.</p><p>Telegram is a separate service with its own <a href=\"https://telegram.org/privacy\">privacy policy</a>. Correspondence that didn’t lead to a contract, in Telegram and by email, is kept for up to 12 months, then deleted. If we work together, contract documents are kept for as long as Ukrainian tax law requires.</p>"
+        "<p>The site doesn’t keep your brief: the server passes it straight to my Telegram through a bot and writes nothing to a database, files or logs. The message sits in my Telegram account, which only I can access. I reply where you asked me to; my email provider runs its data centres in the EU.</p><p>Telegram is a separate service with its own <a href=\"https://telegram.org/privacy\">privacy policy</a>. Correspondence that didn’t lead to a contract, in Telegram and by email, is kept for up to 12 months, then deleted. If we work together, contract documents are kept for as long as Ukrainian tax law requires.</p>"
       ],
       [
         "Cookies and what your browser stores",
-        "<p>Visits are counted by Vercel Web Analytics, my host’s own tool, so I can see which pages get read and where readers come from. When a page opens, it records the time, the page address and its route pattern, where you came from, some of the address parameters, your country, region and city, your operating system, browser and device type. Instead of cookies, a hash made from the request itself tells visitors apart; it lasts no longer than a day, so you can’t be followed from one day to the next or onto other sites. All I see is statistics, with no names or IP addresses.</p><p>There are no ad networks on the site. There are no cookies either, so there’s no cookie banner.</p><p>The brief is protected from spam by ALTCHA: when you start filling it in, your browser solves a small maths puzzle from my own server. No cookies, no third-party services, no browser fingerprinting. To stop floods of briefs, the server counts requests per IP address. Instead of the address itself it keeps a one-way code (a hash) for about 10 minutes after the last request, then deletes it.</p><p>Your browser keeps only your settings, the theme (day or night) and whether to show the cats, plus housekeeping marks for the intro and the page transitions: when you last saw the intro and what to show while the next page opens. The language isn’t stored: it lives only in the page address. None of this is about you, and none of it leaves your device.</p>"
+        "<p>Visits are counted by Vercel Web Analytics, my host’s own tool, so I can see which pages get read and where readers come from. When a page opens, it records the time, the page address and its route pattern, where you came from, some of the address parameters, your country, region and city, your operating system, browser and device type. Instead of cookies, a hash made from the request itself tells visitors apart; it lasts no longer than a day, so you can’t be followed from one day to the next or onto other sites. All I see is statistics, with no names or IP addresses.</p><p>Separately, <b>only if you press “Sure”</b> on the banner, Google Analytics is switched on. It sets the <code>_ga</code> cookies (kept for up to two years) and counts which pages are opened, where visitors came from, their device, and actions on the site: a sent brief (type of work and budget, without your name, contact or text), clicks on contacts, opened cases, a change of language or theme. Google processes this data, including outside the EU. Until you agree, nothing goes to Google. You can change your mind with the “Cookies” button at the bottom of the page: Google’s cookies are then deleted.</p><p>There are no ad networks on the site.</p><p>The brief is protected from spam by ALTCHA: when you start filling it in, your browser solves a small maths puzzle from my own server. No cookies, no third-party services, no browser fingerprinting. To stop floods of briefs, the server counts requests per IP address. Instead of the address itself it keeps a one-way code (a hash) for about 10 minutes after the last request, then deletes it.</p><p>Your browser keeps only your settings, the theme (day or night) and whether to show the cats, your choice about Google Analytics, plus housekeeping marks for the intro and the page transitions: when you last saw the intro and what to show while the next page opens. The language isn’t stored: it lives only in the page address. None of this is about you, and none of it leaves your device.</p>"
       ],
       [
         "Who I share data with",
-        "<p>No one for ads and no one for money. The only services that can see data are the ones the site can’t run without: the site host, Vercel (which also counts the visits), with its store for the spam counters, Telegram, where the brief arrives, and email. If the law requires me to hand data to an authority, I’ll tell you if I’m allowed to.</p>"
+        "<p>No one for ads and no one for money. The only services that can see data are the ones the site can’t run without: the site host, Vercel (which also counts the visits), with its store for the spam counters, Google (statistics, only with your consent), Telegram, where the brief arrives, and the service I reply through (email, Telegram or WhatsApp). If the law requires me to hand data to an authority, I’ll tell you if I’m allowed to.</p>"
       ],
       [
         "Your rights",
@@ -1102,11 +1125,11 @@
       ],
       [
         "Changes to this policy",
-        "<p>If the policy changes, I’ll update the date at the top. Significant changes will be explained here in one paragraph.</p><p>7 December 2026: added anonymous visit statistics (Vercel Web Analytics). Before that the site had no analytics.</p>"
+        "<p>If the policy changes, I’ll update the date at the top. Significant changes will be explained here in one paragraph.</p><p>7 December 2026: added anonymous visit statistics (Vercel Web Analytics). Before that the site had no analytics. The same day Google Analytics was added; it runs only with your consent.</p>"
       ],
       [
         "Photos and fonts",
-        "<p>The photos in the project covers come from free sources:</p><ul class=\"credits\" id=\"credits\"></ul><p>Fonts: Fixel by MacPaw (SIL OFL 1.1), Dela Gothic One, JetBrains Mono, Source Serif 4 (SIL OFL 1.1).</p>"
+        "<p>The photos in the project covers come from free sources:</p><ul class=\"credits\" id=\"credits\"></ul><p>Fonts: Fixel by MacPaw (SIL OFL 1.1), Dela Gothic One, JetBrains Mono, Sofia Sans Condensed, Source Serif 4 (SIL OFL 1.1).</p>"
       ]
     ]
   },
@@ -1144,7 +1167,7 @@
     "fMsg": "A few sentences about the task",
     "fMsgPh": "What we’re building, for whom and by when",
     "fProto": "The brief goes straight to my Telegram; the site doesn’t keep it. By pressing the button you agree to the privacy policy.",
-    "fDone": "Brief received. I’ll email you within a working day and suggest a time for a call.",
+    "fDone": "Brief received. I’ll get back to you within a working day and suggest a time for a call.",
     "stampS": "reply by end of day"
   },
   "og": {

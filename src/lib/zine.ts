@@ -52,6 +52,27 @@ function bookKeys(book: HTMLElement, open: (k: number) => void) {
   return { shown, off: () => { book.removeEventListener('focusin', onFocus); pages.forEach(p => { p.inert = false; }); } };
 }
 
+/** Narrow screens: the pages of the book stick one over another (globals.css), the covered one steps back a little. */
+function stackSheets(book: HTMLElement): () => void {
+  const sheets = $$('.pg', book).filter(p => !p.classList.contains('end2'));
+  sheets.forEach((p, i) => p.style.setProperty('--i', String(Math.min(i, 3))));
+  // a sheet taller than the room under the header could never be read to its end while stuck: then no stack
+  const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
+  const fit = () => book.classList.toggle('stacked', sheets.every(p => p.offsetHeight <= innerHeight - header - 32));
+  fit();
+  ScrollTrigger.addEventListener('refreshInit', fit);
+  sheets.slice(0, -1).forEach((p, i) => gsap.to(p, {
+    scale: 0.94, rotation: i % 2 ? 1.2 : -1.2, transformOrigin: '50% 0', ease: 'none',
+    scrollTrigger: { trigger: sheets[i + 1], start: 'top bottom', end: 'top 20%', scrub: true },
+  }));
+  ScrollTrigger.refresh();
+  return () => {
+    ScrollTrigger.removeEventListener('refreshInit', fit);
+    book.classList.remove('stacked');
+    sheets.forEach(p => p.style.removeProperty('--i'));
+  };
+}
+
 export function initZine(root: HTMLElement, opts: ZineOptions = {}): () => void {
   const reduce = prefersReduced(), fine = finePointer();
   const off: (() => void)[] = [];
@@ -232,7 +253,7 @@ export function initZine(root: HTMLElement, opts: ZineOptions = {}): () => void 
         return () => { keys.off(); sheets.forEach(s => gsap.set(s, { clearProps: 'transform,zIndex' })); };
       });
       mm.add('(max-width: 900px)', () => {
-        $$('.pg', book).forEach(p => gsap.from(p, { rotationX: -60, opacity: 0, transformPerspective: 900, transformOrigin: '50% 0', duration: 1, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 88%' } }));
+        return stackSheets(book);
       });
     }
 

@@ -15,8 +15,8 @@ const idle = (page: Page) => waitForIdle(page, { timeout: 45_000 });
 const CAPTION_404: Record<Locale, string> = { uk: 'Але ж на моєму ноуті все працювало.', en: 'But it worked on my machine.' };
 
 const NO_COOKIES: Record<Locale, RegExp> = {
-  uk: /Cookies теж немає, тому немає й банера про них\./,
-  en: /There are no cookies either, so there’s no cookie banner\./,
+  uk: /Поки ви не погодилися, до Google нічого не йде\./,
+  en: /Until you agree, nothing goes to Google\./,
 };
 const STORAGE_TRUTH: Record<Locale, RegExp[]> = {
   uk: [/Vercel Web Analytics/, /хеш, обчислений із самого запиту; він живе не довше доби/, /тема \(день чи ніч\) і чи показувати котиків/, /заставки/, /Мова сайту не зберігається/],

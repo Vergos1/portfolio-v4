@@ -35,7 +35,7 @@ export async function HomeHero({ locale }: { locale: Locale }) {
           </figure>
           <Link className="ringbtn" href="/contact" aria-label={t('ringLabel')}>
             <b>{t('ringBtn')}</b>{' '}
-            <svg viewBox="0 0 170 170" aria-hidden="true" className="ring"><defs><path id="rp1" d="M85,85 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0" /></defs><text><textPath href="#rp1">{t('ring')}</textPath></text></svg>
+            <svg viewBox="0 0 170 170" aria-hidden="true" className="ring"><defs><path id="rp1" d="M85,85 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0" /></defs><text><textPath href="#rp1" textLength="428" lengthAdjust="spacing">{t('ring')}</textPath></text></svg>
           </Link>
         </div>
         <div className="stickers" id="stickers">

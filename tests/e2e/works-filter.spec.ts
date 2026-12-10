@@ -178,3 +178,18 @@ test.describe('works filter under reduced motion', () => {
     });
   }
 });
+
+test('between two filters with the same number of projects the counter does not move', async ({ page }) => {
+  const ones = USED.filter(f => shownFor(f).length === 1);
+  expect(ones.length, 'the sample data has two one-project types').toBeGreaterThan(1);
+  await open(page, 'uk');
+  await page.click(BUTTON(ones[0]));
+  await settled(page);
+  const moved = page.evaluate(() => new Promise<string[]>(done => {
+    const b = document.querySelector('.wbar .cnt b') as HTMLElement, seen = new Set<string>(), from = performance.now();
+    const look = () => { seen.add(getComputedStyle(b).transform); if (performance.now() - from < 800) requestAnimationFrame(look); else done([...seen]); };
+    look();
+  }));
+  await page.click(BUTTON(ones[1]));
+  expect((await moved).filter(t => t !== 'none' && t !== 'matrix(1, 0, 0, 1, 0, 0)')).toEqual([]);
+});
