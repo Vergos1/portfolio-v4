@@ -59,7 +59,8 @@ for (const locale of LOCALES) {
 
       const filters = page.getByRole('group', { name: t.works.fLabel, exact: true });
       const wall = wallOf(page);
-      const counter = page.getByText(new RegExp(`^\\d+\\s*${escapeRegExp(t.works.cntL)}$`));
+      const counter = page.locator('.cnt');
+      const word = (n: number) => (t.works.cntForms as Record<string, string>)[new Intl.PluralRules(locale).select(n)];
       const button = (f: 'all' | ProjectType) => filters.getByRole('button', { name: new RegExp(`^${escapeRegExp(filterLabel(f))}\\s*\\d+$`) });
       const used = TYPES.filter(type => countOf(type) > 0);
 
@@ -79,7 +80,7 @@ for (const locale of LOCALES) {
           if (shown.includes(c)) await expect(title, `${c.slug} is shown for «${f}»`).toBeVisible();
           else await expect(title, `${c.slug} is hidden for «${f}»`).toBeHidden();
         }
-        await expect(counter).toHaveText(new RegExp(`^${pad(shown.length)}\\s*${escapeRegExp(t.works.cntL)}$`));
+        await expect(counter).toHaveText(new RegExp(`^${pad(shown.length)}\\s*${escapeRegExp(word(shown.length))}$`));
       };
 
       await expectShown('all');

@@ -16,7 +16,8 @@ export function WorksWallMotion({ root }: { root: HTMLDivElement }) {
     const btns = [...el.querySelectorAll<HTMLButtonElement>('.filters button')];
     const cards = [...el.querySelectorAll<HTMLElement>('.wcard')];
     const wall = el.querySelector<HTMLElement>('.wall')!;
-    const count = el.querySelector<HTMLElement>('.cnt b')!;
+    const count = el.querySelector<HTMLElement>('.cnt b')!, word = el.querySelector<HTMLElement>('.cnt span')!;
+    const forms = JSON.parse(count.parentElement!.dataset.forms!) as Record<string, string>, plural = new Intl.PluralRules(document.documentElement.lang);
     const reduce = prefersReduced(), fine = finePointer();
     let cur = 'all', flip: gsap.core.Timeline | undefined, counter: gsap.core.Tween | undefined;
     const revealed = new Set<HTMLElement>();
@@ -26,6 +27,7 @@ export function WorksWallMotion({ root }: { root: HTMLDivElement }) {
     const landStamp = (c: HTMLElement) => { const land = stamps.get(c); stamps.delete(c); land?.(); };
 
     const setCount = (to: number) => {
+      word.textContent = forms[plural.select(to)];
       // the same number again (one bot, one site…) is no news: it stays put instead of jumping
       if (Number(count.textContent) === to && !counter?.isActive()) return;
       if (reduce) { count.textContent = pad(to); return; }

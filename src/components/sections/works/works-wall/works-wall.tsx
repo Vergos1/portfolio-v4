@@ -1,6 +1,7 @@
 'use client';
 import { useState, type CSSProperties } from 'react';
 import Image from 'next/image';
+import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { CoverVideo } from '@/components/ui';
 import { IMG_W, IMG_H, WALL_EAGER } from '@/constants';
@@ -9,7 +10,7 @@ import { slots } from './works-wall.layout';
 import { WorksWallMotion } from './works-wall.motion.lazy';
 
 type Texts = {
-  cntL: string; fLabel: string; wallLabel: string; peek: string; ndaMark: string;
+  cntForms: Record<string, string>; fLabel: string; wallLabel: string; peek: string; ndaMark: string;
   filters: Record<'all' | ProjectType, string>; types: Record<ProjectType, string>;
 };
 
@@ -22,6 +23,7 @@ const pad = (v: number) => String(v).padStart(2, '0');
 export function WorksWall({ projects, t }: { projects: Project[]; t: Texts }) {
   // the element in state, not a ref: the lazy motion child mounts only once the wall exists
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const locale = useLocale();
   const n = (type: 'all' | ProjectType) => (type === 'all' ? projects.length : projects.filter(p => p.type === type).length);
   const initial = slots(projects.length);
 
@@ -29,7 +31,7 @@ export function WorksWall({ projects, t }: { projects: Project[]; t: Texts }) {
     <div ref={setRoot}>
       {root && <WorksWallMotion root={root} />}
       <div className="wbar">
-        <div className="cnt" aria-live="polite"><b>{pad(projects.length)}</b><span>{t.cntL}</span></div>
+        <div className="cnt" aria-live="polite" data-forms={JSON.stringify(t.cntForms)}><b>{pad(projects.length)}</b><span>{t.cntForms[new Intl.PluralRules(locale).select(projects.length)]}</span></div>
         <div className="filters" role="group" aria-label={t.fLabel}>
           {ORDER.filter(k => n(k)).map((k, i) => (
             <button key={k} type="button" data-f={k} aria-pressed={k === 'all'} style={{ '--r': `${FROT[i]}deg` } as CSSProperties}>

@@ -83,7 +83,7 @@
 }
 /* day stock: lime, orange and amber surfaces print in the day's black ink in either theme. Every token their content
    reads is reset to the day palette, so a grey caption or an ink badge on them stays as in the light theme */
-.note.o,.note.l,.pg .res,.pg.end,.exp .row.now,.gv.l,.ptag.o,.ptag.l,.done,.th-card,.toast:not(.pic){--paper:var(--day-paper);--paper2:var(--day-paper2);--ink:var(--day-ink);--grey:var(--day-grey);--focus:var(--day-focus);--ink-rgb:0 0 0;color:var(--ink)}
+.note.o,.note.l,.pg .res,.pg.end,.exp .row.now,.gv.l,.ptag.o,.ptag.l,.done,.th-card,.toast:not(.pic){--paper:var(--day-paper);--paper2:var(--day-paper2);--ink:var(--day-ink);--grey:var(--day-grey);--focus:var(--day-focus);--ink-rgb:0 0 0;--line:2px solid var(--day-ink);color:var(--ink)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.7,0,.2,1)}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -388,7 +388,7 @@ html[lang=en] .round.city{font-size:13px}
 .contact .left > p{margin:0;max-width:38ch;font-size:18px}
 .chan{display:flex;flex-direction:column;border-top:var(--line)}
 .chan div{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:var(--line);padding:13px 0}
-.chan b{font-size:19px;font-weight:500;user-select:all;word-break:break-all}
+.chan b{font-size:19px;font-weight:500;user-select:all;overflow-wrap:anywhere}
 .chan button{font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;background:var(--ink);color:var(--paper2);border:0;padding:8px 11px;cursor:pointer}
 .chan button:hover{background:var(--orange);color:var(--on-accent)}
 @media (max-width:700px){.chan button{min-height:44px;min-width:44px;padding:8px 14px}}

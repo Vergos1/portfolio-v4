@@ -323,7 +323,7 @@
     "hA": "Nine",
     "hB": "PROJECTS",
     "lead": "Shops, dashboards, a bureau website, a scroll-story promo and one Telegram bot. Each comes with the number it was all about.",
-    "cntL": "projects shown",
+    "cntForms": { "one": "project shown", "few": "projects shown", "many": "projects shown", "other": "projects shown" },
     "fLabel": "Filter by type",
     "wallLabel": "Projects",
     "fAll": "All",

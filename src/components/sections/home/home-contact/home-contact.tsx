@@ -15,7 +15,7 @@ export async function HomeContact() {
             <h2 id="ct-h"><Cut text={t('ctB')} seed={81} /></h2>
             <p>{t('ctP')}</p>
             <div className="chan">
-              <div><b id="c-mail">{contact('c-mail').value}</b><button type="button" data-copy="c-mail">{tc('copy')}</button></div>
+              <div><b id="c-mail">{contact('c-mail').value.split('@')[0]}@<wbr />{contact('c-mail').value.split('@')[1]}</b><button type="button" data-copy="c-mail">{tc('copy')}</button></div>
               <div><b id="c-tg">{contact('c-tg').value}</b><button type="button" data-copy="c-tg">{tc('copy')}</button></div>
               <div><b>{contact('c-dj').value}</b><span className="mono" style={{ fontSize: 11 }}>{tc('profile')}</span></div>
             </div>

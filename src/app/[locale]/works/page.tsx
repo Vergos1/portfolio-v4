@@ -27,7 +27,7 @@ export default async function WorksPage({ params }: Props) {
       <WorksHead />
 
       <WorksWall projects={projectsFor(locale)} t={{
-        cntL: t('cntL'), fLabel: t('fLabel'), wallLabel: t('wallLabel'), peek: t('peek'), ndaMark: t('ndaMark'),
+        cntForms: t.raw('cntForms') as Record<string, string>, fLabel: t('fLabel'), wallLabel: t('wallLabel'), peek: t('peek'), ndaMark: t('ndaMark'),
         filters: { all: t('fAll'), shop: t('fshop'), cabinet: t('fcabinet'), site: t('fsite'), motion: t('fmotion'), bot: t('fbot') },
         types,
       }} />
