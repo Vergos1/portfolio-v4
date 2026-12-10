@@ -1,4 +1,4 @@
-import type { BriefBudget, BriefNeed, BriefWhen } from '@/types';
+import type { BriefBudget, BriefNeed, BriefVia, BriefWhen } from '@/types';
 
 export const BRIEF_API = { submit: '/api/brief', challenge: '/api/brief/challenge' } as const;
 
@@ -9,6 +9,8 @@ export const BRIEF_API = { submit: '/api/brief', challenge: '/api/brief/challeng
 export const BRIEF_LIMITS = {
   name: { min: 2, max: 100 },
   email: { max: 254, local: 64 },
+  /** The contact when it is not an email. */
+  contact: { min: 3, max: 100 },
   message: { min: 20, max: 3000, countFrom: 2700 },
   /** The honeypot: generous, a bot's junk must not turn into a 400 that tells it something. */
   honeypot: { max: 500 },
@@ -23,6 +25,7 @@ export const BRIEF_NEEDS_FULL: readonly (readonly [key: string, value: BriefNeed
   ['c1', 'site'], ['c2', 'shop'], ['c3', 'app'], ['c4', 'motion'], ['c5', 'bot'], ['c6', 'audit'],
 ];
 export const BRIEF_NEED_VALUES: readonly BriefNeed[] = BRIEF_NEEDS_FULL.map(([, v]) => v);
+export const BRIEF_VIAS: readonly BriefVia[] = ['email', 'telegram', 'whatsapp', 'other'];
 export const BRIEF_BUDGETS: readonly BriefBudget[] = ['b0', 'b1', 'b2', 'b3'];
 export const BRIEF_WHENS: readonly BriefWhen[] = ['w0', 'w1', 'w2'];
 

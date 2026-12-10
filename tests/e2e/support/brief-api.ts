@@ -40,7 +40,7 @@ export const waitOutFillTime = (receivedAt: number) =>
   new Promise(resolve => setTimeout(resolve, Math.max(0, receivedAt + BRIEF_MIN_FILL_MS + 300 - Date.now())));
 
 export const briefBody = (over: Partial<BriefPayload> = {}): BriefPayload => ({
-  name: 'Олена Коваль', email: 'olena.koval@example.com', message: 'Потрібен лендинг для пекарні до весни, з меню й мапою.',
+  name: 'Олена Коваль', via: 'email', contact: 'olena.koval@example.com', message: 'Потрібен лендинг для пекарні до весни, з меню й мапою.',
   need: ['site', 'bot'], page: 'home', locale: 'uk', company_site: '', altcha: '', ...over,
 });
 
@@ -52,7 +52,8 @@ export function postBrief(request: APIRequestContext, baseURL: string, body: unk
   return request.post(BRIEF_API.submit, { headers, data: o.raw ?? JSON.stringify(body) });
 }
 
-export type SentMessage = { chat_id: string; text: string; parse_mode?: string; link_preview_options?: { is_disabled?: boolean } };
+export type SentMessage = { chat_id: string; text: string; parse_mode?: string; link_preview_options?: { url?: string; show_above_text?: boolean; prefer_large_media?: boolean }; reply_markup?: { inline_keyboard: { text: string; url: string }[][] } };
+export const replyOf = (m: SentMessage) => m.reply_markup?.inline_keyboard[0][0].url;
 
 export async function telegramInbox(request: APIRequestContext): Promise<SentMessage[]> {
   const res = await request.get(`${MOCK_TELEGRAM_URL}/__sent`);

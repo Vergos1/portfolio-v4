@@ -1,22 +1,34 @@
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import type { ReactElement } from 'react';
 import { ImageResponse } from 'next/og';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { hasLocale } from 'next-intl';
 import { routing, type Locale } from '@/i18n/routing';
-import { OG_FONTS, OG_SIZE, OG_TYPE } from '@/constants';
+import { BRIEF_CARD_SIZE, BRIEF_CARD_WORDS, BRIEF_NEED_VALUES, BRIEF_NEEDS_FULL, OG_FONTS, OG_SIZE, OG_TYPE } from '@/constants';
 import { urlFor } from '@/config';
 import type { Project } from '@/types';
-import { OgCase, OgPage, type OgMark } from '../og-card';
+import { OgBrief, OgCase, OgPage, type OgMark } from '../og-card';
+import uk from '../../../../messages/uk.json';
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 500 | 700 | 900; style: 'normal' }[]> | undefined;
 const loadFonts = () => (fonts ??= Promise.all(OG_FONTS.map(async f => ({
-  name: f.name, weight: f.weight, style: 'normal' as const, data: await readFile(join(process.cwd(), f.file)),
+  name: f.name, weight: f.weight, style: 'normal' as const, data: await readFile(join(process.cwd(), 'src/assets/fonts/og', f.file)),
 }))));
 
-const render = async (node: ReactElement) => new ImageResponse(node, { ...OG_SIZE, fonts: await loadFonts() });
+const render = async (node: ReactElement, size: { width: number; height: number } = OG_SIZE) => new ImageResponse(node, { ...size, fonts: await loadFonts() });
+
+/** GET /api/brief/card?need=shop,bot — only the known kinds of work get onto the picture. */
+export async function briefCardImage(req: Request) {
+  const asked = new URL(req.url).searchParams.get('need')?.split(',') ?? [];
+  const need = BRIEF_NEED_VALUES.filter(v => asked.includes(v));
+  const labels = uk.formFull as Record<string, string>;
+  const many = need.length > 2;
+  const words = many ? [`${need.length} ${need.length < 5 ? 'ЗАДАЧІ' : 'ЗАДАЧ'}`] : need.length ? need.map(v => BRIEF_CARD_WORDS[v]) : ['БЕЗ ТИПУ'];
+  const list = many ? BRIEF_NEEDS_FULL.filter(([, v]) => need.includes(v)).map(([k]) => labels[k]).join(' · ') : undefined;
+  return render(<OgBrief words={words} list={list} />, BRIEF_CARD_SIZE);
+}
 
 async function markOf(locale: Locale, path: string): Promise<OgMark> {
   const t = await getTranslations({ locale, namespace: 'common' });
@@ -61,7 +73,8 @@ export async function ogPage(locale: Locale, namespace: string, path: string) {
 export async function ogCase(locale: Locale, p: Project) {
   knownLocale(locale);
   const [tc, to] = await Promise.all([getTranslations({ locale, namespace: 'common' }), getTranslations({ locale, namespace: 'og' })]);
-  const file = await readFile(join(process.cwd(), 'public', p.cover));
+  // the folder is spelled out so that the build traces only it, not the whole project
+  const file = await readFile(join(process.cwd(), 'public/img', basename(p.cover)));
   const mime = p.cover.endsWith('.png') ? 'image/png' : p.cover.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
   const kind = p.client.split(',')[0].trim();
   return render(<OgCase

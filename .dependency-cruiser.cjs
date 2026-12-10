@@ -77,7 +77,7 @@ module.exports = {
       comment:
         "Import another group only through its index.ts: '@/components/ui', '@/components/sections/home', '@/hooks', '@/lib'. " +
         "Exceptions: '@/config/fonts' (next/font stays out of the @/config barrel), '@/constants/press-boot' and " +
-        "'@/constants/press-glyphs' (the press boot script is server only, its glyph table a lazy chunk), '@/lib/gsap', '@/lib/zine', '@/lib/scroll-motion' and '@/hooks/use-press-reveal' (motion code stays out of the barrels so it " +
+        "'@/constants/press-glyphs' (the press boot script is server only, its glyph table a lazy chunk), '@/constants/brief.phone' (the numbering plans: server, and a lazy chunk of the form), '@/lib/gsap', '@/lib/zine', '@/lib/scroll-motion' and '@/hooks/use-press-reveal' (motion code stays out of the barrels so it " +
         "never joins the first load), '@/i18n/*' (next-intl wiring, " +
         "no barrel by design) and '@/content/*' (no barrel yet). Inside one group relative imports are free.",
       severity: 'error',
@@ -88,7 +88,7 @@ module.exports = {
           '^$1/',
           GROUP_INDEX,
           '^src/config/fonts\\.ts$',
-          '^src/constants/press-(?:boot|glyphs)\\.ts$',
+          '^src/constants/(?:press-(?:boot|glyphs)|brief\.phone)\\.ts$',
           '^src/lib/(?:gsap|zine|scroll-motion)\\.ts$',
           '^src/hooks/use-press-reveal\\.ts$',
           '^src/i18n/',

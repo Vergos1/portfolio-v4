@@ -10,7 +10,8 @@ export const TEST_SECRETS = {
 
 export const BRIEF_SERVER_ENV = {
   ...TEST_SECRETS, TELEGRAM_API_BASE: MOCK_TELEGRAM_URL, TRUSTED_PROXY_HOPS: '1',
-  UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '', VERCEL: '',
+  // every name of the store is blanked: a local .env must never point a test run at the real Redis
+  UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '', KV_REST_API_URL: '', KV_REST_API_TOKEN: '', VERCEL: '',
 };
 
 export const TELEGRAM_DOWN = 'telegram-down-e2e';

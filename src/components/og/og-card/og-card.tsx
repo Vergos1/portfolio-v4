@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { OG_COLORS as C, OG_CUT_FILLS, OG_CUT_TILTS, OG_SIZE } from '@/constants';
+import { BRIEF_CARD_SIZE, OG_COLORS as C, OG_CUT_FILLS, OG_CUT_TILTS, OG_SIZE } from '@/constants';
 
 const MONO = 'JetBrains Mono';
 const DISPLAY = 'Fixel Display';
@@ -135,5 +135,18 @@ export function OgPage({ mark, lead, title, stamp, stampLow, metaLine }: {
       </div>
       <div style={{ ...meta, position: 'absolute', left: 50, top: 512 }}>{up(metaLine)}</div>
     </Sheet>
+  );
+}
+
+export function OgBrief({ words, list }: { words: string[]; list?: string }) {
+  const rows = words.map(w => w.split(' '));
+  const size = cutSize(rows, 1040, list ? 150 : 230, rows.length > 1 ? 96 : 120);
+  return (
+    <div style={{ ...BRIEF_CARD_SIZE, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, position: 'relative', background: C.orange, color: C.ink, fontFamily: DISPLAY }}>
+      <div style={{ display: 'flex', position: 'absolute', left: 34, top: 26, fontSize: 28 }}>НОВА ЗАЯВКА</div>
+      {rows.map((r, i) => <CutRow key={i} words={r} size={size} seed={i * 3} />)}
+      {list && <div style={{ display: 'flex', fontSize: 34 }}>{list}</div>}
+      <div style={{ display: 'flex', position: 'absolute', right: 34, bottom: 24, fontSize: 28 }}>ЯНЧУК DEV</div>
+    </div>
   );
 }

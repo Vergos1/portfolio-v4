@@ -1,20 +1,42 @@
-import { cleanEmail, cleanMessage, cleanName, emailOk, messageOk, nameOk } from '@/constants';
-import type { BriefBudget, BriefField, BriefNeed, BriefPage, BriefPayload, BriefWhen } from '@/types';
+import { BRIEF_VIAS, cleanContact, cleanMessage, cleanName, contactOk, messageOk, nameOk, parseTelegram } from '@/constants';
+import type { BriefBudget, BriefField, BriefNeed, BriefPage, BriefPayload, BriefVia, BriefWhen } from '@/types';
 
-export const FIELDS: readonly BriefField[] = ['name', 'email', 'msg'];
-export const INPUT_NAME: Record<BriefField, string> = { name: 'name', email: 'email', msg: 'message' };
-export const ERROR_KEY: Record<BriefField, string> = { name: 'errName', email: 'errMail', msg: 'errMsg' };
+export const FIELDS: readonly BriefField[] = ['name', 'contact', 'msg'];
+export const INPUT_NAME: Record<BriefField, string> = { name: 'name', contact: 'contact', msg: 'message' };
+export const ERROR_KEY: Record<Exclude<BriefField, 'contact'>, string> = { name: 'errName', msg: 'errMsg' };
+export const CONTACT_ERROR_KEY: Record<BriefVia, string> = { email: 'errMail', telegram: 'errTelegram', whatsapp: 'errPhone', other: 'errOther' };
+/** The contact field of each way of replying: label, placeholder and what the keyboard should be. */
+export const CONTACT_INPUT = {
+  email: { label: 'fMail', placeholder: 'fMailPh', type: 'email', inputMode: 'email', autoComplete: 'email' },
+  telegram: { label: 'fTelegram', placeholder: 'fTelegramPh', type: 'text', inputMode: 'text', autoComplete: 'off' },
+  whatsapp: { label: 'fWhatsapp', placeholder: 'fWhatsappPh', type: 'tel', inputMode: 'tel', autoComplete: 'tel' },
+  other: { label: 'fOther', placeholder: 'fOtherPh', type: 'text', inputMode: 'text', autoComplete: 'off' },
+} as const;
 
-const OK: Record<BriefField, (raw: string) => boolean> = {
-  name: raw => nameOk(cleanName(raw)),
-  email: raw => emailOk(cleanEmail(raw)),
-  msg: raw => messageOk(cleanMessage(raw)),
+export const viaOf = (form: HTMLFormElement): BriefVia => {
+  const value = new FormData(form).get('via');
+  return BRIEF_VIAS.find(v => v === value) ?? 'email';
 };
+
+let phoneOf: ((raw: string) => string | null) | undefined;
+/** The numbering plans, fetched only once a phone number can be asked for; until then the shape alone is checked. */
+export const loadPhoneRules = () => import('@/constants/brief.phone').then(m => { phoneOf = m.phoneOf; }, () => {});
+
+function contactFine(via: BriefVia, raw: string): boolean {
+  if (!contactOk(via, raw)) return false;
+  const clean = cleanContact(raw);
+  const phone = via === 'whatsapp' || (via === 'telegram' && 'phone' in (parseTelegram(clean) ?? {}));
+  return !phone || !phoneOf || phoneOf(clean) !== null;
+}
 
 export const inputOf = (form: HTMLFormElement, k: BriefField) =>
   form.elements.namedItem(INPUT_NAME[k]) as HTMLInputElement | HTMLTextAreaElement | null;
 
-export const fieldOk = (form: HTMLFormElement, k: BriefField) => OK[k](inputOf(form, k)?.value ?? '');
+export function fieldOk(form: HTMLFormElement, k: BriefField): boolean {
+  const raw = inputOf(form, k)?.value ?? '';
+  if (k === 'contact') return contactFine(viaOf(form), raw);
+  return k === 'name' ? nameOk(cleanName(raw)) : messageOk(cleanMessage(raw));
+}
 
 export const fieldOf = (target: EventTarget | null): BriefField | null => {
   const name = (target as HTMLInputElement | null)?.name;
@@ -25,7 +47,7 @@ export function readBrief(form: HTMLFormElement, page: BriefPage, locale: 'uk' |
   const data = new FormData(form);
   const text = (k: string) => String(data.get(k) ?? '');
   const body: Omit<BriefPayload, 'altcha'> = {
-    name: text('name'), email: text('email'), message: text('message'),
+    name: text('name'), via: viaOf(form), contact: text('contact'), message: text('message'),
     need: data.getAll('need').map(String) as BriefNeed[],
     page, locale, company_site: text('company_site'),
   };

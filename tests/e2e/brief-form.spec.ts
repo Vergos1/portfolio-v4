@@ -2,15 +2,16 @@ import { randomUUID } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Locator, Page, Request, Response } from '@playwright/test';
+import { SITE_URL } from '@/config';
 import { BRIEF_API, BRIEF_LIMITS, BRIEF_MIN_FILL_MS, ERROR_CAT_STAGES, MEME, MEMES_PATH } from '@/constants';
 import {
-  test, expect as baseExpect, LOCALES, allowConsole, failedResource, reducedMotion, sel, setCats, visit, visitorIp, waitForIdle, type Locale,
+  test, expect as baseExpect, LOCALES, MESSAGES, allowConsole, failedResource, reducedMotion, sel, setCats, visit, visitorIp, waitForIdle, type Locale,
 } from './support/fixtures';
 import {
   FIELD_ERROR, FIELD_NAME, FIELDS, FORM_PLACES, briefForm, fillIn, isModal, pictureLoaded, plural, scrollTop, seenOpacity, settled, shownPicture,
   spamCheck, tabIcons, tryToScroll, type BriefForm, type Field, type FormPlace,
 } from './support/brief-form.page';
-import { briefBody, forgedPayload, messagesWith, postBrief, solvedPayload, waitOutFillTime } from './support/brief-api';
+import { briefBody, forgedPayload, messagesWith, replyOf, postBrief, solvedPayload, waitOutFillTime } from './support/brief-api';
 import { TELEGRAM_DOWN, TEST_SECRETS } from './support/brief-env';
 
 /* Generous waits: with the suite running in parallel a busy machine can freeze a page's frames for
@@ -193,7 +194,7 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         const posts = pageRequests.filter(r => r.method() === 'POST');
         expect(posts.map(r => new URL(r.url()).pathname), 'one POST, to the brief endpoint').toEqual([BRIEF_API.submit]);
         const sentBody = posts[0].postDataJSON() as Record<string, unknown>;
-        expect(sentBody).toMatchObject({ name: brief.name, email: brief.email, message: brief.msg, page: place, locale, company_site: '' });
+        expect(sentBody).toMatchObject({ name: brief.name, via: 'email', contact: brief.email, message: brief.msg, page: place, locale, company_site: '' });
         expect(String(sentBody.altcha), 'the spam check payload').toMatch(/^[A-Za-z0-9+/]+=*$/);
         expect(pageRequests.filter(r => r.method() !== 'POST' && r.resourceType() !== 'image' && new URL(r.url()).pathname !== BRIEF_API.challenge)
           .map(describeRequest), 'requests other than pictures and the challenge').toEqual([]);
@@ -208,8 +209,8 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         expect(message.chat_id).toBe(TEST_SECRETS.TELEGRAM_CHAT_ID);
         expect(message.parse_mode).toBe('HTML');
         for (const v of [brief.name, brief.email, brief.msg]) expect(message.text).toContain(v);
-        expect(message.text).toContain(`Сторінка ${pathOf(place, locale)} · мова ${locale}`);
-        expect(message.text).toMatch(/\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2} \(Київ\)/);
+        expect(message.text).toContain(`${pathOf(place, locale)} · ${locale.toUpperCase()}`);
+        expect(message.text).toMatch(/\d{2}\.\d{2}(, | о )\d{2}:\d{2}<\/i>/);
 
         expect(await page.context().cookies(), 'cookies in the browser').toEqual([]);
         const setCookie = (await Promise.all(responses.map(async r => ((await r.headerValue('set-cookie')) ? r.url() : null)))).filter(Boolean);
@@ -352,7 +353,7 @@ for (const place of Object.keys(FORM_PLACES) as FormPlace[]) {
         for (const v of ['Ю', ' Я ', '  ']) await check('name', v, false);
         for (const v of ['Д’Арк-Ковальчук О.', 'Ołeh ʼO\'Brien', '李小龙', 'Zoë  Saldaña', 'Їжак']) await check('name', v, true);
         for (const v of ['name@domain', 'a b@c.ua', 'a@@b.ua', '@b.ua', 'a@b..ua', 'a@.b.ua', `${'x'.repeat(65)}@b.ua`]) await check('email', v, false);
-        for (const v of ['x@y.z', 'олена@приклад.укр', 'o.koval+brief@sub.example.com.ua', ' padded@example.com ']) await check('email', v, true);
+        for (const v of ['x@y.zz', 'олена@приклад.укр', 'o.koval+brief@sub.example.com.ua', ' padded@example.com ']) await check('email', v, true);
         await check('msg', 'Коротко й ясно, ok', false);
         await check('msg', 'Сайт для пекарні, до весни', true);
 
@@ -463,12 +464,47 @@ test.describe('brief endpoint', () => {
     expect(await res.json()).toEqual({ ok: true });
     expect(res.headers()['set-cookie'], 'no cookie').toBeUndefined();
     const [message] = await messagesWith(request, tag);
-    expect(message.text).toContain('<b>Ім’я:</b> &lt;b&gt;Ія&lt;/b&gt; &amp; Co');
-    expect(message.text).toContain('<b>Що потрібно:</b> Магазин, Аудит швидкості');
-    expect(message.text).toContain('<b>Бюджет:</b> $3 000–7 000');
-    expect(message.text).toContain('<b>Коли стартуємо:</b> Цього місяця');
-    expect(message.text).toContain('Сторінка /en/contact · мова en');
-    expect(message.link_preview_options?.is_disabled).toBe(true);
+    expect(message.text).toContain('<b>&lt;b&gt;Ія&lt;/b&gt; &amp; Co</b>');
+    expect(message.text).toContain('Пошта: <code>olena.koval@example.com</code>');
+    expect(message.text).toContain('🛠 Магазин, Аудит швидкості');
+    expect(message.text).toContain('💰 <b>$3 000–7 000</b>');
+    expect(message.text).toContain('⏱ Цього місяця');
+    expect(message.text).toContain('#магазин #аудит_швидкості');
+    expect(message.text).not.toContain('⚠️');
+    expect(message.text).toContain('<blockquote');
+    expect(message.text).toContain('/en/contact · EN');
+    expect(message.link_preview_options, 'the card picture above the text').toEqual({ url: `${SITE_URL}/api/brief/card?need=shop,audit`, show_above_text: true, prefer_large_media: true });
+    expect(replyOf(message), 'a compose window, in the visitor’s language').toContain('https://mail.google.com/mail/?view=cm&fs=1&to=olena.koval%40example.com&su=Your%20brief');
+  });
+
+  test('each way of replying gets its contact normalised and its own reply button', async ({ request, baseURL }) => {
+    const cases = [
+      { via: 'telegram', contact: 't.me/olena_k', shown: 'Telegram: <code>@olena_k</code>', reply: 'https://t.me/olena_k?text=' },
+      { via: 'telegram', contact: '067 123-45-67', shown: 'Telegram: <code>+380671234567</code>', reply: 'https://t.me/+380671234567?text=' },
+      { via: 'whatsapp', contact: '+1 (213) 373-4253', shown: 'WhatsApp: <code>+12133734253</code>', reply: 'https://wa.me/12133734253?text=' },
+      { via: 'other', contact: 'Viber +380671234567', shown: 'Інше: <code>Viber +380671234567</code>', reply: undefined },
+    ] as const;
+    for (const c of cases) {
+      const { res, tag } = await deliver(request, baseURL!, { via: c.via, contact: c.contact });
+      expect(res.status(), c.contact).toBe(200);
+      const [message] = await messagesWith(request, tag);
+      expect(message.text).toContain(c.shown);
+      if (c.reply) expect(replyOf(message)).toContain(c.reply); else expect(message.reply_markup).toBeUndefined();
+    }
+  });
+
+  test('a brief with a web address in it is flagged before the owner taps it', async ({ request, baseURL }) => {
+    const { tag } = await deliver(request, baseURL!, { name: 'Promo www.spam.top' });
+    const [message] = await messagesWith(request, tag);
+    expect(message.text.startsWith('⚠️ Є посилання')).toBe(true);
+  });
+
+  test('the card picture draws only the known kinds of work', async ({ request }) => {
+    for (const query of ['', '?need=shop', '?need=shop,bot', '?need=shop,bot,motion', '?need=<script>,nope']) {
+      const res = await request.get(`/api/brief/card${query}`);
+      expect(res.status(), query).toBe(200);
+      expect(res.headers()['content-type']).toContain('image/png');
+    }
   });
 
   test('a solved challenge is good for one brief only (replay refused)', async ({ request, baseURL }) => {
@@ -538,11 +574,15 @@ test.describe('brief endpoint', () => {
       ['name over 100', { name: 'Я'.repeat(BRIEF_LIMITS.name.max + 1) }],
       ['a one-letter name', { name: 'Ю' }],
       ['a name of control characters', { name: '\u0000\u0007' }],
-      ['email without a dot in the domain', { email: 'olena@localhost' }],
-      ['email with a space', { email: 'olena koval@example.com' }],
-      ['email with two @', { email: 'olena@@example.com' }],
-      ['email local part over 64', { email: `${'o'.repeat(65)}@example.com` }],
-      ['email over 254', { email: `o@${'d'.repeat(250)}.com` }],
+      ['email without a dot in the domain', { contact: 'olena@localhost' }],
+      ['email with a space', { contact: 'olena koval@example.com' }],
+      ['email with two @', { contact: 'olena@@example.com' }],
+      ['email local part over 64', { contact: `${'o'.repeat(65)}@example.com` }],
+      ['a second recipient', { contact: 'victim,attacker@evil.com' }],
+      ['an unknown way of replying', { via: 'pigeon' }],
+      ['a telegram name too short', { via: 'telegram', contact: 'abc' }],
+      ['a number no plan allows', { via: 'whatsapp', contact: '+999 123 456 789' }],
+      ['email over 254', { contact: `o@${'d'.repeat(250)}.com` }],
       ['message under 20', { message: 'Коротко й ясно, ok' }],
       ['message over 3000', { message: 'я'.repeat(BRIEF_LIMITS.message.max + 1) }],
       ['an unknown need', { need: ['crypto'] }],
@@ -556,7 +596,7 @@ test.describe('brief endpoint', () => {
     ];
     for (const [what, over] of bad) expect(await status(over), what).toBe(400);
     for (const name of ['Д’Арк-Ковальчук О.', 'Ołeh ʼO\'Brien', '李小龙', 'Zoë Saldaña']) {
-      const { res } = await deliver(request, baseURL!, { name, email: 'олена@приклад.укр' });
+      const { res } = await deliver(request, baseURL!, { name, contact: 'олена@приклад.укр' });
       expect(res.status(), name).toBe(200);
     }
   });
@@ -605,4 +645,25 @@ test.describe('brief endpoint', () => {
     bodies.push(await res.text(), JSON.stringify(res.headers()), JSON.stringify(challenge.headers()));
     for (const b of bodies) for (const s of secrets) expect(b.includes(s)).toBe(false);
   });
+});
+
+test('every way of replying gets a field dressed like the others', async ({ page }) => {
+  await visit(page, 'uk', '/contact');
+  const form = page.locator('form.anketa');
+  const look = (name: string) => form.locator(`input[name="${name}"]`).evaluate((el: HTMLInputElement) => {
+    const s = getComputedStyle(el);
+    return [s.borderTopWidth, s.borderBottomWidth, s.fontSize, s.backgroundColor, el.offsetWidth];
+  });
+  const t = MESSAGES.uk.form;
+  const plain = await look('name');
+  for (const way of [t.vTelegram, t.vWhatsapp, t.vOther, t.vEmail]) {
+    await form.getByText(way, { exact: true }).click();
+    const [top, bottom, size, background, width] = await look('contact');
+    expect([top, bottom, size, background], way).toEqual(plain.slice(0, 4));
+    expect(width as number, `${way}: as wide as its column`).toBeGreaterThan(200);
+  }
+  await form.getByText(t.vWhatsapp, { exact: true }).click();
+  const phone = form.locator('input[name="contact"]');
+  await phone.pressSequentially('ab+380 (67) xx 123-45-67');
+  await expect(phone, 'letters do not go into a phone number').toHaveValue('+380 (67)  123-45-67');
 });

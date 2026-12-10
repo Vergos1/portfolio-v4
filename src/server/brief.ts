@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto';
 import { BRIEF_MAX_BODY_BYTES } from '@/constants';
 import { issueChallenge, verifyAltcha } from './brief.altcha';
 import { readBriefEnv } from './brief.env';
-import { briefMessage } from './brief.message';
+import { briefCard, briefMessage, replyUrl } from './brief.message';
 import { parseBrief } from './brief.schema';
 import { createBriefStores, type BriefStores } from './brief.stores';
 import { clientIp, readIpTrust, SHARED_IP_KEY, trustsProxyHeaders } from './client-ip';
@@ -73,7 +73,7 @@ export async function handleBriefSubmit(req: Request): Promise<Response> {
     console.info(`[brief] dev mode, not sent to Telegram:\n${briefMessage(parsed.brief)}`);
     return reply(200);
   }
-  const sent = await sendTelegramMessage({ api: env.telegramApi, token: env.botToken, chatId: env.chatId }, briefMessage(parsed.brief));
+  const sent = await sendTelegramMessage({ api: env.telegramApi, token: env.botToken, chatId: env.chatId }, briefMessage(parsed.brief), briefCard(parsed.brief), replyUrl(parsed.brief));
   if (!sent) return reply(502);
   logInfo('sent', { page: parsed.brief.page, locale: parsed.brief.locale });
   return reply(200);
