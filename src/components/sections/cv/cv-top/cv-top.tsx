@@ -20,7 +20,7 @@ export async function CvTop() {
         </span></div>
       </section>
       <div className="acts">
-        <button className="btn k" type="button" id="pdf" aria-controls="pdfnote" aria-expanded="false">{t('pdf')}</button>
+        <button className="btn k" type="button" id="pdf" data-track="cv_print" aria-controls="pdfnote" aria-expanded="false">{t('pdf')}</button>
         <Link className="btn p" href="/contact">{t('write')}</Link>
         <Link className="lnk" href="/works">{t('allWorksCv')}</Link>
         <p className="pdfnote" id="pdfnote" hidden>{t('pdfNote')}</p>

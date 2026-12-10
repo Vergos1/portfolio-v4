@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { CatsToggle } from '@/components/cats';
+import { CookiesButton } from '../consent';
 import { CONTACTS, NAV } from '@/config';
 import { HEADER_ID } from '@/constants';
 import { FooterMotion } from './footer.motion.lazy';
@@ -31,7 +32,7 @@ export function Footer({ stamp }: { stamp?: ReactNode }) {
           {CONTACTS.map(c => <a key={c.id} href={c.href}>{c.value}</a>)}
         </div>
         <div className="a" dangerouslySetInnerHTML={{ __html: t.raw('footA') as string }} />
-        <div className="c"><CatsToggle /><a href={`#${HEADER_ID}`}>{t('up')}</a></div>
+        <div className="c"><CatsToggle /><CookiesButton /><a href={`#${HEADER_ID}`}>{t('up')}</a></div>
         <div className="b">{stamp}{t('footB')}</div>
       </div>
     </footer>

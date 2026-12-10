@@ -12,15 +12,16 @@ const isDev = process.env.NODE_ENV === 'development';
  * - style-src 'unsafe-inline': React style attributes, the ALTCHA widget's own <style>, the srcdoc frame of lab demo 8;
  * - worker-src blob:: the ALTCHA proof of work runs in workers made from a Blob;
  * - img-src data: blob:: inline SVG data and next/image placeholders.
- * Nothing loads from another origin: fonts are next/font/local, media and the ALTCHA challenge come from this site.
+ * The only other origins are Google Analytics' (its published CSP list), and nothing is asked of them before consent;
+ * fonts are next/font/local, media and the ALTCHA challenge come from this site.
  */
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' https://*.googletagmanager.com${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   "media-src 'self'",
   "worker-src 'self' blob:",
   "frame-src 'self'",

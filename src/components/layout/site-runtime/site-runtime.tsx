@@ -5,7 +5,7 @@ import { usePathname } from '@/i18n/navigation';
 import { prefersReduced, setLenis, onNativeScrollReset, onPressReveal, oncePerDocument, pressArrived, isPressCovering } from '@/lib';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { startScrollMotion, keepRollsClear, type ScrollMotion } from '@/lib/scroll-motion';
-import { HEADER_HIDE_AFTER, HEADER_ID, LENIS_NATIVE_SCROLL } from '@/constants';
+import { HEADER_HIDE_AFTER, HEADER_HIDE_RUN, HEADER_ID, LENIS_NATIVE_SCROLL } from '@/constants';
 
 export function SiteRuntime({ balls = true }: { balls?: boolean }) {
   const pathname = usePathname();
@@ -37,13 +37,17 @@ export function SiteRuntime({ balls = true }: { balls?: boolean }) {
       const raf = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
-      let lastY = 0;
+      let lastY = 0, anchor = 0, down = false;
       lenis.on('scroll', ({ scroll }: { scroll: number }) => {
         // a scroll event in place (Lenis taking over a native jump, a resize) leaves the header as it is: only a move decides
         if (scroll === lastY) return;
-        const top = document.getElementById(HEADER_ID);
-        if (top) top.classList.toggle('hide', scroll > HEADER_HIDE_AFTER && scroll > lastY);
+        const goingDown = scroll > lastY;
+        // a finger's tremor or the end-of-page bounce flips the direction by a few px: the header answers only to a real run
+        if (goingDown !== down) { down = goingDown; anchor = lastY; }
         lastY = scroll;
+        if (Math.abs(scroll - anchor) < HEADER_HIDE_RUN && scroll > 0) return;
+        const top = document.getElementById(HEADER_ID);
+        if (top) top.classList.toggle('hide', scroll > HEADER_HIDE_AFTER && down);
       });
       cleanups.push(() => { gsap.ticker.remove(raf); lenis.destroy(); setLenis(null); onNativeScrollReset(null); });
     }

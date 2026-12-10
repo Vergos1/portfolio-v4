@@ -1,5 +1,6 @@
 export const HEADER_ID = 'top';
 export const HEADER_HIDE_AFTER = 200;
+export const HEADER_HIDE_RUN = 12;
 export const JUMP_GAP = 10;
 export const TOC_JUMP_OFFSET = 100;
 

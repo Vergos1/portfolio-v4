@@ -14,5 +14,6 @@ export * from './modal';
 export { installPress, pressCommit, pressGo, pressArrived, onPressReveal, isPressCovering } from './press';
 export type { PressConfig } from './press.state';
 export * from './altcha';
+export * from './analytics';
 export * from './brief';
 export * from './video';
