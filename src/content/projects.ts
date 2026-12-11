@@ -10,7 +10,9 @@ export const PROJECTS: ProjectData[] = [
     "cover": "/img/cover-ionov.jpg",
     "shots": [
       "/img/ionov-1.jpg",
-      "/img/ionov-2.jpg"
+      "/img/ionov-2.jpg",
+      "/img/ionov-3.jpg",
+      "/img/ionov-4.jpg"
     ],
     "video": {
       "webm": "/video/ionov-card.webm",
@@ -37,7 +39,7 @@ export const PROJECTS: ProjectData[] = [
         "Пошук, фільтри й кнопка «Купити» працюють, навіть якщо скрипти сторінки не завантажилися: кожну сторінку збирає сервер."
       ],
       "rLead": "Магазин новий, тож замірів «до і після» немає. Ось що перевірено.",
-      "sLead": "Екрани робочого магазину на момент запуску.",
+      "sLead": "Кадри з відеоогляду магазину.",
       "result": {
         "big": "1 000+",
         "label": "автотестів перевіряють кошик, пошук, фільтри й кабінет"
@@ -49,6 +51,28 @@ export const PROJECTS: ProjectData[] = [
       "quote": null
     },
     "en": {
+      "media": {
+        "cover": "/img/cover-ionov-en.jpg",
+        "shots": [
+          "/img/ionov-en-1.jpg",
+          "/img/ionov-en-2.jpg",
+          "/img/ionov-en-3.jpg",
+          "/img/ionov-en-4.jpg"
+        ],
+        "video": {
+          "webm": "/video/ionov-en-card.webm",
+          "mp4": "/video/ionov-en-card.mp4"
+        },
+        "film": {
+          "webm": "/video/ionov-en-film.webm",
+          "mp4": "/video/ionov-en-film.mp4",
+          "poster": "/img/ionov-en-film.jpg",
+          "small": {
+            "webm": "/video/ionov-en-film-720.webm",
+            "mp4": "/video/ionov-en-film-720.mp4"
+          }
+        }
+      },
       "title": "Ionov Store",
       "client": "Electronics store, Vinnytsia",
       "role": "Shopify store build",
@@ -62,7 +86,7 @@ export const PROJECTS: ProjectData[] = [
         "Search, filters and the Buy button work even when the page’s scripts haven’t loaded: the server builds every page."
       ],
       "rLead": "It’s a new store, so there’s no before and after to measure. Here’s what is checked instead.",
-      "sLead": "Screens of the live store at launch.",
+      "sLead": "Frames from the store’s video tour.",
       "result": {
         "big": "1,000+",
         "label": "automated tests check the cart, search, filters and account"
@@ -71,6 +95,98 @@ export const PROJECTS: ProjectData[] = [
         "big": "15",
         "label": "pages checked for accessibility on desktop and phone"
       },
+      "quote": null
+    }
+  },
+  {
+    "slug": "vault",
+    "type": "app",
+    "year": 2026,
+    "accent": "#D4F542",
+    "cover": "/img/cover-vault.jpg",
+    "shots": [
+      "/img/vault-1.jpg",
+      "/img/vault-2.jpg",
+      "/img/vault-3.jpg",
+      "/img/vault-4.jpg"
+    ],
+    "video": {
+      "webm": "/video/vault-card.webm",
+      "mp4": "/video/vault-card.mp4"
+    },
+    "film": {
+      "webm": "/video/vault-film.webm",
+      "mp4": "/video/vault-film.mp4",
+      "poster": "/img/vault-film.jpg",
+      "small": {
+        "webm": "/video/vault-film-720.webm",
+        "mp4": "/video/vault-film-720.mp4"
+      }
+    },
+    "stack": "Electron, React 19, TypeScript, SQLite, Drizzle ORM, Tailwind CSS",
+      "stackMore": "shadcn/ui, PWA, Cloudflare Workers, Zustand, TanStack Query, Zod, Recharts, dnd-kit, cmdk, Sonner, CodeMirror, xterm.js, rehype-highlight, Sucrase, qrcode, jsQR, electron-updater, Storybook, Wrangler, Playwright",
+    "uk": {
+      "title": "Vault",
+      "client": "Власний продукт, Windows",
+      "role": "Розробка десктопного застосунку",
+      "term": "в роботі",
+      "short": "Особиста база знань розробника для Windows: нотатки, сніпети, дошки, фінанси й пошук роботи в одному застосунку.",
+      "task": "Фрілансеру-розробнику потрібне одне місце для всього, що розсипане по закладках, нотатках і таблицях: код і фікси, клієнти й проєкти, гроші та пошук роботи. Дані мають лишатися на комп’ютері, а потрібний запис знаходитись за секунду, тож це застосунок для Windows із локальною базою.",
+      "did": [
+        "Пошук по всьому одразу (Ctrl+K): нотатки, сніпети, фікси, закладки й навіть вміст PDF, без інтернету.",
+        "Розділи під роботу фрілансера: дошки з чек-листами й таймером, шаблони з версіями, клієнти й проєкти, пошук роботи, фінанси з доходами, боргами та планами.",
+        "ШІ-чат (Ctrl+J) і підказки міток: 10 провайдерів на вибір, від безкоштовного Gemini до локальних Ollama й LM Studio; ключ шифрується ключем Windows.",
+        "Інструменти розробника всередині: запуск проєктів, вбудований термінал, GitHub, сніпети з підсвіткою коду, галереї, англійська зі словником.",
+        "Додавати можна звідусіль: розширення Chrome, Telegram-бот, глобальна Ctrl+Shift+Space. Телефонний PWA показує нотатки й чек-листи, навіть коли комп’ютер вимкнено: копія шифрується ще на ПК, а Cloudflare бачить лише шифр.",
+        "Дані не замкнені: щоденний автобекап у файл .vaultbak, експорт у Markdown, JSON і календар .ics, імпорт із JSON, CSV та Anki, у тому числі згенерованого ШІ. Застосунок оновлюється сам."
+      ],
+      "rLead": "Це мій власний продукт, тож замірів «до і після» немає. Ось що вимірюється.",
+      "sLead": "Екрани застосунку з відеоогляду.",
+      "result": { "big": "34", "label": "розділи в меню: від дошок і фінансів до пошуку роботи й англійської" },
+      "result2": { "big": "10", "label": "ШІ-провайдерів на вибір, ключ шифрується ключем Windows" },
+      "quote": null
+    },
+    "en": {
+      "media": {
+        "cover": "/img/cover-vault-en.jpg",
+        "shots": [
+          "/img/vault-en-1.jpg",
+          "/img/vault-en-2.jpg",
+          "/img/vault-en-3.jpg",
+          "/img/vault-en-4.jpg"
+        ],
+        "video": {
+          "webm": "/video/vault-en-card.webm",
+          "mp4": "/video/vault-en-card.mp4"
+        },
+        "film": {
+          "webm": "/video/vault-en-film.webm",
+          "mp4": "/video/vault-en-film.mp4",
+          "poster": "/img/vault-en-film.jpg",
+          "small": {
+            "webm": "/video/vault-en-film-720.webm",
+            "mp4": "/video/vault-en-film-720.mp4"
+          }
+        }
+      },
+      "title": "Vault",
+      "client": "Own product, Windows",
+      "role": "Desktop app build",
+      "term": "ongoing",
+      "short": "A developer’s personal knowledge base for Windows: notes, snippets, boards, finances and a job search in one app.",
+      "task": "A freelance developer needs one place for everything that is scattered across bookmarks, notes and spreadsheets: code and fixes, clients and projects, money and the job search. The data has to stay on the computer and a record has to be found in a second, so it is a Windows app with a local database.",
+      "did": [
+        "One search for everything (Ctrl+K): notes, snippets, fixes, bookmarks and even the text inside PDFs, with no internet needed.",
+        "Sections for a freelancer’s work: boards with checklists and a timer, versioned templates, clients and projects, a job search, finances with income, debts and plans.",
+        "An AI chat (Ctrl+J) and tag suggestions: 10 providers to choose from, from the free Gemini to local Ollama and LM Studio; the key is encrypted with the Windows key.",
+        "Developer tools built in: launching projects, an embedded terminal, GitHub, snippets with code highlighting, galleries, English with a vocabulary.",
+        "Notes come in from anywhere: a Chrome extension, a Telegram bot, a global Ctrl+Shift+Space. A phone PWA shows notes and checklists even when the computer is off: the copy is encrypted on the PC and Cloudflare sees only ciphertext.",
+        "The data is never locked in: a daily .vaultbak backup, export to Markdown, JSON and a .ics calendar, import from JSON, CSV and Anki, including AI-generated files. The app updates itself."
+      ],
+      "rLead": "It’s my own product, so there is no before and after to measure. Here’s what is measured instead.",
+      "sLead": "Screens of the app from the video tour.",
+      "result": { "big": "34", "label": "sections in the menu: from boards and finances to a job search and English" },
+      "result2": { "big": "10", "label": "AI providers to choose from, the key is encrypted with the Windows key" },
       "quote": null
     }
   },
@@ -544,7 +660,10 @@ export const PROJECTS: ProjectData[] = [
 ];
 
 export const projectsFor = (locale: Locale): Project[] =>
-  PROJECTS.map(({ uk, en, ...rest }) => ({ ...rest, ...(locale === 'en' ? en : uk) }));
+  PROJECTS.map(({ uk, en, ...rest }) => {
+    const { media, ...text } = locale === 'en' ? en : uk;
+    return { ...rest, ...media, ...text };
+  });
 
 export const projectFor = (locale: Locale, slug: string): Project | undefined =>
   projectsFor(locale).find(p => p.slug === slug);

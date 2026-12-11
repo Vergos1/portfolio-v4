@@ -14,8 +14,8 @@ type Texts = {
   filters: Record<'all' | ProjectType, string>; types: Record<ProjectType, string>;
 };
 
-const ORDER: ('all' | ProjectType)[] = ['all', 'shop', 'cabinet', 'site', 'motion', 'bot'];
-const FROT = [-1.5, 1, -0.5, 1.5, -1, 0.8];
+const ORDER: ('all' | ProjectType)[] = ['all', 'shop', 'cabinet', 'site', 'motion', 'bot', 'app'];
+const FROT = [-1.5, 1, -0.5, 1.5, -1, 0.8, -0.7];
 const CROT = [-1.2, 0.9, -0.6, 1.4, -0.9, 0.7, -1.5, 1];
 const TAPES = ['', ' r', ' l'];
 const pad = (v: number) => String(v).padStart(2, '0');
