@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { caseTitle } from '@/config';
-import { PROJECTS } from '@/content/projects';
+import { PROJECTS, projectsFor } from '@/content/projects';
 import type { ProjectType } from '@/types';
 import { test, expect as baseExpect, LOCALES, MESSAGES, path, sel, visit, waitForIdle, type Locale } from './support/fixtures';
 import { escapeRegExp } from './support/i18n';
@@ -15,7 +15,7 @@ const TOTAL = PROJECTS.length;
 const pad = (n: number) => String(n).padStart(2, '0');
 const numberOf = (index: number) => `${pad(index + 1)}/${pad(TOTAL)}`;
 
-const casesFor = (locale: Locale) => PROJECTS.map(data => ({ ...data, ...data[locale] }));
+const casesFor = (locale: Locale) => projectsFor(locale);
 type Case = ReturnType<typeof casesFor>[number];
 
 const TYPES = Object.keys(MESSAGES.uk.common.types) as ProjectType[];
@@ -154,8 +154,9 @@ for (const locale of LOCALES) {
         await expect(main.getByRole('term')).toHaveText([t.case.lClient, t.case.lType, t.case.lYear, t.case.lRole, t.case.lTerm]);
         await expect(main.getByRole('definition')).toHaveText([c.client, t.common.types[c.type], String(c.year), c.role, c.term]);
 
-        const tools = c.stack.split(',').map(s => s.trim());
-        for (const tool of tools) await expect(main.getByText(tool, { exact: true })).toBeVisible();
+        // the cover shows the main stack as chips; the results tile adds the «also in the build» line and counts both
+        for (const tool of c.stack.split(',').map(s => s.trim())) await expect(main.getByText(tool, { exact: true })).toBeVisible();
+        const tools = [c.stack, c.stackMore ?? ''].join(',').split(',').map(s => s.trim()).filter(Boolean);
 
         const cover = main.getByRole('figure', { name: `${c.title}, ${c.year} ${t.case.cover}`, exact: true });
         await expectPicture(cover.getByRole('img', { name: `${c.title}: ${c.client}`, exact: true }), c.cover);
@@ -177,6 +178,7 @@ for (const locale of LOCALES) {
         for (const text of [c.result.big, ...(c.result2 ? [c.result2.big] : []), c.term, c.stack, c.client, String(c.year)]) {
           await expect(results.getByText(text, { exact: true })).toBeVisible();
         }
+        if (c.stackMore) await expect(results.getByText(c.stackMore)).toBeVisible();
         await expect(results.getByText(new RegExp(`^${tools.length}\\s*${escapeRegExp(plural(t.case.rTools, tools.length, locale))}$`))).toBeVisible();
 
         const screens = main.getByRole('region', { name: titled(t.case.sA, t.case.sB) });

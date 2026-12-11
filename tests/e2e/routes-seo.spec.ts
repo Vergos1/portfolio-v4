@@ -1,5 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test';
 import { SITE_NAME, SITE_URL, caseTitle } from '@/config';
+import { META_DESC_MAX } from '@/constants';
 import { projectsFor } from '@/content/projects';
 import {
   test, expect, path, sel, visit, waitForIdle, watchRedirectsAndServerErrors,
@@ -20,7 +21,7 @@ type PageSpec = {
   description: string;
   h1: string;
   /** JSON-LD of the page (the WebSite of the uk home page is checked on its own): @type → fields to check. */
-  ld: Partial<Record<'Person' | 'ProfilePage' | 'CreativeWork' | 'FAQPage' | 'BreadcrumbList', { name?: string; url?: string; questions?: string[]; trail?: string[] }>>;
+  ld: Partial<Record<'Person' | 'ProfilePage' | 'CreativeWork' | 'CollectionPage' | 'FAQPage' | 'BreadcrumbList', { name?: string; url?: string; questions?: string[]; trail?: string[] }>>;
 };
 
 const absUrl = (locale: Locale, route: string) => new URL(path(locale, route), SITE_URL).href;
@@ -34,11 +35,12 @@ function pagesFor(locale: Locale): PageSpec[] {
   const both = ({ hA, hB }: { hA: string; hB: string }) => `${hA} ${hB}`;
   return [
     { route: '/', title: m.home.title, description: m.home.desc, h1: m.home.h1Label, ld: { Person: { name: m.common.person.name } } },
-    { route: '/works', title: m.works.title, description: m.works.desc, h1: both(m.works), ld: {} },
+    { route: '/works', title: m.works.title, description: m.works.desc, h1: both(m.works), ld: { CollectionPage: { name: m.works.title, url: absUrl(locale, '/works') } } },
     ...projectsFor(locale).map((p): PageSpec => ({
       route: `/works/${p.slug}`,
       title: caseTitle(p.title, p.role, m.common.person.name),
-      description: p.short,
+      // the short text is topped up with who made it while the snippet still fits
+      description: `${p.short} ${m.case.metaTail}`.length <= META_DESC_MAX ? `${p.short} ${m.case.metaTail}` : p.short,
       h1: p.title,
       ld: {
         CreativeWork: { name: p.title, url: absUrl(locale, `/works/${p.slug}`) },

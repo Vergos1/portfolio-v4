@@ -22,7 +22,8 @@ for (const motion of ['no-preference', 'reduce'] as const) test.describe(`the ho
 
   for (const locale of LOCALES) test(`Tab reads the pages in order, each on screen, and Shift+Tab walks back (${locale})`, async ({ page }) => {
     const t = MESSAGES[locale].home;
-    const expected = [...projectsFor(locale).slice(0, 9).map(p => p.title), t.fillForm];
+    // with an even project count the last sheet's back page carries the «all works» link: it is read before the end page
+    const expected = [...projectsFor(locale).map(p => p.title), ...(projectsFor(locale).length % 2 ? [] : [t.endLink]), t.fillForm];
     await visit(page, locale, '/');
     await waitForIdle(page);
     // the book is set up: the pages under the sheets are inert

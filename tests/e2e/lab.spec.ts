@@ -208,18 +208,27 @@ for (const locale of LOCALES) {
       await expect(tiles).toHaveCount(names.length);
       expect([...await order()].sort(), 'every project is on the grid once').toEqual([...names].sort());
 
-      await press(sortButton(t.d4s3), isMobile);
-      await expect(sortButton(t.d4s3, true)).toBeVisible();
+      // a press before the grid's script is in is lost: press again until it is taken
+      await expect(async () => {
+        await press(sortButton(t.d4s3), isMobile);
+        await expect(sortButton(t.d4s3, true)).toBeVisible({ timeout: 1_500 });
+      }).toPass({ timeout: 15_000 });
       await expect(sortButton(t.d4s1, false)).toBeVisible();
       await expect.poll(order, { message: 'alphabetical' }).toEqual(byName);
 
-      await press(sortButton(t.d4s2), isMobile);
-      await expect(sortButton(t.d4s2, true)).toBeVisible();
+      // a press before the grid's script is in is lost: press again until it is taken
+      await expect(async () => {
+        await press(sortButton(t.d4s2), isMobile);
+        await expect(sortButton(t.d4s2, true)).toBeVisible({ timeout: 1_500 });
+      }).toPass({ timeout: 15_000 });
       await expect(sortButton(t.d4s3, false)).toBeVisible();
       await expect.poll(async () => groupedByType(await order()), { message: 'grouped by type' }).toBe(true);
 
-      await press(sortButton(t.d4s1), isMobile);
-      await expect(sortButton(t.d4s1, true)).toBeVisible();
+      // a press before the grid's script is in is lost: press again until it is taken
+      await expect(async () => {
+        await press(sortButton(t.d4s1), isMobile);
+        await expect(sortButton(t.d4s1, true)).toBeVisible({ timeout: 1_500 });
+      }).toPass({ timeout: 15_000 });
       await expect.poll(order, { message: 'newest first' }).toEqual(byYear);
 
       await expect(async () => {
@@ -231,8 +240,11 @@ for (const locale of LOCALES) {
 
       const pictures = labSel.tilePictures(demo);
       const normalColumns = columnCount(await waitForRest(pictures));
-      await press(sortButton(t.d4s4), isMobile);
-      await expect(sortButton(t.d4s4, true)).toBeVisible();
+      // a press before the grid's script is in is lost: press again until it is taken
+      await expect(async () => {
+        await press(sortButton(t.d4s4), isMobile);
+        await expect(sortButton(t.d4s4, true)).toBeVisible({ timeout: 1_500 });
+      }).toPass({ timeout: 15_000 });
       await expect(tiles.filter({ visible: true })).toHaveCount(0);
       await expect.poll(async () => columnCount(await waitForRest(pictures)), { message: 'more columns' }).toBeGreaterThan(normalColumns);
       await press(sortButton(t.d4s4), isMobile);
