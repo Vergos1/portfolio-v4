@@ -38,3 +38,13 @@ test('on a short screen the sheets simply follow each other', async ({ page }) =
   await intoTheBook(page, 600);
   expect((await cards(page)).every(c => !c.stuck)).toBe(true);
 });
+
+for (const [width, height] of [[390, 664], [360, 640], [412, 780]]) {
+  test(`with the browser's bars on, a ${width}×${height} phone still gets the stack`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await visit(page, 'uk');
+    await waitForIdle(page);
+    await intoTheBook(page, 900);
+    expect((await cards(page)).some(c => c.stuck), 'the sheets stick').toBe(true);
+  });
+}

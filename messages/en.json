@@ -174,7 +174,7 @@
     "errF_other": "contact"
   },
   "home": {
-    "title": "Ihor Yanchuk — frontend developer in Vinnytsia, Next.js & Shopify",
+    "title": "Ihor Yanchuk: Next.js & Shopify developer, Vinnytsia",
     "desc": "I build websites, Shopify stores and dashboards with React and Next.js that load in under 2.5 s on a 4G phone. Based in Vinnytsia, contract or Upwork.",
     "m1": "Shipping since 2023",
     "m2": "Vinnytsia, working remotely",
@@ -344,6 +344,7 @@
   "case": {
     "title": "Case — Ihor Yanchuk",
     "desc": "A case from the portfolio of Ihor Yanchuk, a software engineer from Vinnytsia.",
+    "metaTail": "Case study by Ihor Yanchuk, frontend developer in Vinnytsia.",
     "lClient": "Client",
     "lType": "Type",
     "lYear": "Year",
@@ -418,7 +419,7 @@
   },
   "about": {
     "title": "About Ihor Yanchuk, frontend developer in Vinnytsia",
-    "desc": "Ihor Yanchuk, frontend developer in Vinnytsia: the path since 2022, how I work, who I work with and what I don’t take on.",
+    "desc": "Ihor Yanchuk, frontend developer in Vinnytsia: the path since 2022, how I work, who I work with and what I don’t take on. Stack, team and freelance experience.",
     "hA": "About",
     "hB": "ME",
     "lead": "Over 3.5 years of commercial work in teams, freelance now. No photo: a tester works here instead of me.",
@@ -1087,7 +1088,7 @@
     "lead": "In short: I collect the minimum, sell nothing and delete on request. Below is the same thing with the details.",
     "tocL": "Contents",
     "tldrL": "In short",
-    "updated": "Updated 7 December 2026",
+    "updated": "Updated 10 December 2026",
     "tldr": [
       "The only personal details the site collects are the ones you type into the brief yourself: your name, a way to reply (email, Telegram, phone) and a note about the task.",
       "I need it to reply to you. I don’t sell it, share it for ads or add you to newsletters.",
@@ -1125,7 +1126,7 @@
       ],
       [
         "Changes to this policy",
-        "<p>If the policy changes, I’ll update the date at the top. Significant changes will be explained here in one paragraph.</p><p>7 December 2026: added anonymous visit statistics (Vercel Web Analytics). Before that the site had no analytics. The same day Google Analytics was added; it runs only with your consent.</p>"
+        "<p>If the policy changes, I’ll update the date at the top. Significant changes will be explained here in one paragraph.</p><p>7 December 2026: added anonymous visit statistics (Vercel Web Analytics). Before that the site had no analytics. The same day Google Analytics was added; it runs only with your consent.</p><p>10 December 2026: the brief accepts Telegram, WhatsApp or another contact, not only email; the policy was clarified.</p>"
       ],
       [
         "Photos and fonts",

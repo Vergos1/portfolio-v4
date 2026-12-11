@@ -40,7 +40,7 @@ type PersonText = { name: string; jobTitle: string; city: string };
 export function personLd(locale: Locale, p: PersonText, extra: Record<string, unknown> = {}) {
   return {
     '@type': 'Person', '@id': PERSON_ID, name: p.name, jobTitle: p.jobTitle, url: urlFor(locale, '/'),
-    email: `mailto:${CONTACT_EMAIL}`,
+    email: CONTACT_EMAIL,
     address: { '@type': 'PostalAddress', addressLocality: p.city, addressCountry: 'UA' },
     knowsLanguage: ['uk', 'en'],
     ...(SAME_AS.length ? { sameAs: SAME_AS } : {}), // only the owner's own profiles (src/config/site.ts)

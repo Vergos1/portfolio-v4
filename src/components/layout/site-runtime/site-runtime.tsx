@@ -5,7 +5,7 @@ import { usePathname } from '@/i18n/navigation';
 import { prefersReduced, setLenis, onNativeScrollReset, onPressReveal, oncePerDocument, pressArrived, isPressCovering } from '@/lib';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { startScrollMotion, keepRollsClear, type ScrollMotion } from '@/lib/scroll-motion';
-import { HEADER_HIDE_AFTER, HEADER_HIDE_RUN, HEADER_ID, LENIS_NATIVE_SCROLL } from '@/constants';
+import { HEADER_HIDE_AFTER, HEADER_HIDE_RUN, HEADER_ID, HEADER_STATIC_MEDIA, LENIS_NATIVE_SCROLL } from '@/constants';
 
 export function SiteRuntime({ balls = true }: { balls?: boolean }) {
   const pathname = usePathname();
@@ -38,7 +38,9 @@ export function SiteRuntime({ balls = true }: { balls?: boolean }) {
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
       let lastY = 0, anchor = 0, down = false;
+      const staticHeader = matchMedia(HEADER_STATIC_MEDIA);
       lenis.on('scroll', ({ scroll }: { scroll: number }) => {
+        if (staticHeader.matches) return;
         // a scroll event in place (Lenis taking over a native jump, a resize) leaves the header as it is: only a move decides
         if (scroll === lastY) return;
         const goingDown = scroll > lastY;

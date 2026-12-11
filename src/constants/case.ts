@@ -14,3 +14,4 @@ export const FILM_SEEK_STEP = 5;
 export const CASE_FIXTURES_ENV = 'CASE_FIXTURES';
 
 export const CASE_TITLE_MAX = 60;
+export const META_DESC_MAX = 160;

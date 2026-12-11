@@ -58,7 +58,7 @@ function stackSheets(book: HTMLElement): () => void {
   sheets.forEach((p, i) => p.style.setProperty('--i', String(Math.min(i, 3))));
   // a sheet taller than the room under the header could never be read to its end while stuck: then no stack
   const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
-  const fit = () => book.classList.toggle('stacked', sheets.every(p => p.offsetHeight <= innerHeight - header - 32));
+  const fit = () => book.classList.toggle('stacked', sheets.every(p => p.offsetHeight <= innerHeight - header - 16));
   fit();
   ScrollTrigger.addEventListener('refreshInit', fit);
   sheets.slice(0, -1).forEach((p, i) => gsap.to(p, {

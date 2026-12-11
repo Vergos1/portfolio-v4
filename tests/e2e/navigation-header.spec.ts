@@ -320,7 +320,8 @@ test.describe('logo', () => {
 });
 
 test.describe('header on scroll', () => {
-  test('slides away while scrolling down and comes back on scrolling up', async ({ page }) => {
+  test('slides away while scrolling down and comes back on scrolling up', async ({ page, hasTouch }) => {
+    test.skip(hasTouch, 'a phone keeps its header on screen while scrolling');
     await visit(page, 'uk', '/');
     await ready(page);
     await expect(header(page)).toBeInViewport({ ratio: 1 });
@@ -332,7 +333,8 @@ test.describe('header on scroll', () => {
     await expect(header(page), 'back as soon as the visitor scrolls up').toBeInViewport({ ratio: 1 });
   });
 
-  test('a few pixels of tremor against the direction do not make it flicker', async ({ page }) => {
+  test('a few pixels of tremor against the direction do not make it flicker', async ({ page, hasTouch }) => {
+    test.skip(hasTouch, 'a phone keeps its header on screen while scrolling');
     await visit(page, 'uk', '/');
     await ready(page);
     await wheel(page, 800);

@@ -1,5 +1,5 @@
 'use client';
-import { HEADER_HIDE_AFTER, HEADER_ID, JUMP_GAP } from '@/constants';
+import { HEADER_HIDE_AFTER, HEADER_ID, HEADER_STATIC_MEDIA, JUMP_GAP } from '@/constants';
 import { getLenis } from './lenis';
 
 export function layoutTop(el: HTMLElement): number {
@@ -14,7 +14,7 @@ function jumpY(target: HTMLElement, offset?: number): number {
   let y = layoutTop(target);
   if (offset !== undefined) return Math.max(0, y - offset);
   y -= (header ? parseFloat(getComputedStyle(header).top) || 0 : 0) + JUMP_GAP;
-  const headerHides = !!getLenis() && y > HEADER_HIDE_AFTER && y > window.scrollY;
+  const headerHides = !!getLenis() && !matchMedia(HEADER_STATIC_MEDIA).matches && y > HEADER_HIDE_AFTER && y > window.scrollY;
   if (header && !headerHides) y -= header.offsetHeight;
   return Math.max(0, y);
 }

@@ -100,9 +100,9 @@ test.describe('mobile menu', () => {
     await expect(header, 'the switch was in the header: it stays on screen').not.toHaveClass(/hide/);
     await expect.poll(headerTop).toBe(0);
     await jump(2400);
-    await expect(header, 'scrolling down hides the header').toHaveClass(/hide/);
+    await expect(header, 'a phone keeps its header while the page scrolls').not.toHaveClass(/hide/);
     await jump(1500);
-    await expect(header, 'scrolling up brings it back').not.toHaveClass(/hide/);
+    await expect(header, 'and still has it going back up').not.toHaveClass(/hide/);
     await expect.poll(headerTop).toBe(0);
   });
 

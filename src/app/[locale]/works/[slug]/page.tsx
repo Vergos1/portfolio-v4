@@ -4,6 +4,7 @@ import { getTranslations} from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
 import { PERSON_ID, SITE_URL, caseTitle, pageMeta, urlFor, jsonLd } from '@/config';
 import { PROJECTS, projectsFor } from '@/content/projects';
+import { META_DESC_MAX } from '@/constants';
 import type { ProjectType } from '@/types';
 import { ZineEffects } from '@/components/layout';
 import { CaseView } from '@/components/sections/case';
@@ -20,8 +21,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const p = projectsFor(locale).find(x => x.slug === slug);
   if (!p) return {};
-  const tc = await getTranslations({ locale, namespace: 'common' });
-  return pageMeta({ locale, path: `/works/${slug}`, title: caseTitle(p.title, p.role, tc('person.name')), description: p.short });
+  const [tc, tcase] = await Promise.all([getTranslations({ locale, namespace: 'common' }), getTranslations({ locale, namespace: 'case' })]);
+  // a snippet longer than ~160 characters is cut in the search results: the tail goes only where it fits
+  const full = `${p.short} ${tcase('metaTail')}`;
+  return pageMeta({ locale, path: `/works/${slug}`, title: caseTitle(p.title, p.role, tc('person.name')), description: full.length <= META_DESC_MAX ? full : p.short });
 }
 
 export default async function CasePage({ params }: Props) {

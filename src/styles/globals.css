@@ -44,6 +44,7 @@
   --mono:var(--font-mono),ui-monospace,monospace;
   --serif:var(--font-serif),Georgia,serif;
   --line:2px solid var(--ink);
+  --page-line:var(--line);
   --gut:max(16px, env(safe-area-inset-left, 0px));
   --gutr:max(16px, env(safe-area-inset-right, 0px));
   color-scheme:light;
@@ -137,10 +138,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @container issue (max-width:331px){.top .issue .free{display:none}}
 @container issue (max-width:115px){.top .issue #clock{display:none}}
 .top nav{display:flex;align-items:center;gap:8px;padding:8px 12px;border-left:var(--line)}
-.top nav a{display:grid;place-items:center;width:64px;height:64px;border:var(--line);border-radius:50%;text-decoration:none;font-family:var(--mono);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;text-align:center;line-height:1.1;background:var(--paper2);transition:background .2s, transform .3s cubic-bezier(.3,1.6,.5,1)}
+.top nav a{display:grid;place-items:center;width:64px;height:64px;border:var(--line);border-radius:50%;text-decoration:none;font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;text-align:center;line-height:1.1;background:var(--paper2);transition:background .2s, transform .3s cubic-bezier(.3,1.6,.5,1)}
 .top nav a:hover{background:var(--lime);color:var(--on-accent);transform:rotate(-12deg) scale(1.06)}
 .top nav a.hot{background:var(--orange);color:var(--on-accent)}
-@media (max-width:860px){.issue .opt{display:none}.top nav a{width:52px;height:52px;font-size:9px}.top nav a.opt2{display:none}}
+@media (max-width:860px){.issue .opt{display:none}.top nav a{width:52px;height:52px;font-size:11px}.top nav a.opt2{display:none}}
 @media (max-width:520px){.issue{display:none}.top{grid-template-columns:1fr auto auto}.top nav a:not(.hot){display:none}.prefs{flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding:0 10px}.lang,.theme{justify-content:center}.lang a,.theme button{flex:1;padding:4px 8px;font-size:11px;text-align:center}.logo{padding:12px 12px;font-size:16px}}
 
 .cut{display:inline-flex;flex-wrap:wrap;gap:.06em .04em;line-height:1;vertical-align:baseline}
@@ -323,7 +324,7 @@ html[lang=en] .round.city{font-size:13px}
 .exp .what span{display:block;max-width:62ch}
 .exp .seal{display:grid;place-items:center}
 .exp .seal i{width:76px;height:76px;border-radius:50%;border:3px double var(--ink);display:grid;place-items:center;font-family:var(--mono);font-style:normal;font-size:10px;font-weight:700;text-transform:uppercase;transform:rotate(-14deg);text-align:center;line-height:1.1}
-.exp .row.now{background:var(--lime)}
+.exp .row.now{background:var(--lime);border-bottom:var(--page-line)}
 .exp .row.now .seal i{background:var(--orange)}
 .exp .row:not(.now):hover{background:var(--paper2)}
 @media (max-width:900px){.exp .seal{padding:8px}.exp .seal i{width:66px;height:66px;font-size:9px}.exp .row{grid-template-columns:1fr 92px}.exp .yr{border-right:var(--line)}.exp .seal{grid-column:2;grid-row:1}.exp .where,.exp .what{grid-column:1/-1;border-right:0;border-top:var(--line)}}
@@ -459,6 +460,7 @@ footer .big b span{display:inline-block}
 footer .cols{display:grid;grid-template-columns:repeat(12,1fr)}
 footer .cols > :is(div,nav){padding:16px 18px;font-size:13px;line-height:1.5}
 footer .cols .a{grid-column:span 3;border-right:var(--line)}
+@media (pointer:coarse),(max-width:900px){footer .cols a{display:inline-block;padding:3px 0}}
 footer .cols .b{grid-column:span 7;border-right:var(--line);color:var(--ink-quiet)}
 footer .cols .c{grid-column:span 2;display:flex;align-items:flex-start;justify-content:flex-end}
 @media (max-width:900px){footer .cols .a,footer .cols .b,footer .cols .c{grid-column:1/-1;border-right:0;border-bottom:var(--line);justify-content:flex-start}}
@@ -474,7 +476,7 @@ footer .cols .c{grid-column:span 2;display:flex;align-items:flex-start;justify-c
 @media (max-width:1180px){.top nav a.opt3{display:none}}
 @media (max-width:980px){.top nav a.opt4{display:none}}
 
-.menu-btn{display:none;place-items:center;align-content:center;gap:4px;width:64px;height:64px;margin:0;padding:0;border:var(--line);border-radius:50%;background:var(--paper2);color:var(--ink);font-family:var(--mono);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;line-height:1.1;cursor:pointer;transition:background .2s, transform .3s cubic-bezier(.3,1.6,.5,1)}
+.menu-btn{display:none;place-items:center;align-content:center;gap:4px;width:64px;height:64px;margin:0;padding:0;border:var(--line);border-radius:50%;background:var(--paper2);color:var(--ink);font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;line-height:1.1;cursor:pointer;transition:background .2s, transform .3s cubic-bezier(.3,1.6,.5,1)}
 .menu-btn i{position:relative;display:block;width:16px;height:10px}
 .menu-btn i b{position:absolute;left:0;right:0;height:2px;background:currentColor;transition:transform .25s cubic-bezier(.7,0,.2,1), opacity .2s}
 .menu-btn i b:nth-child(1){top:0}.menu-btn i b:nth-child(2){top:4px}.menu-btn i b:nth-child(3){top:8px}
@@ -483,7 +485,7 @@ footer .cols .c{grid-column:span 2;display:flex;align-items:flex-start;justify-c
 .menu-btn[aria-expanded="true"] i b:nth-child(2){opacity:0}
 .menu-btn[aria-expanded="true"] i b:nth-child(3){transform:translateY(-4px) rotate(-45deg)}
 @media (hover:hover){.menu-btn[aria-expanded="false"]:hover{background:var(--lime);color:var(--on-accent);transform:rotate(-12deg) scale(1.06)}}
-@media (max-width:860px){.menu-btn{width:52px;height:52px;font-size:9px;gap:3px}}
+@media (max-width:860px){.menu-btn{width:52px;height:52px;font-size:11px;gap:3px}}
 @media (scripting:enabled) and (max-width:980px){.top .menu-btn{display:grid}.top nav a.opt2{display:none}}
 @media (scripting:enabled) and (max-width:780px){.top nav a:not(.hot){display:none}}
 @media (scripting:enabled) and (max-width:660px){
@@ -673,7 +675,7 @@ html[data-ga] .cookie-btn{display:inline-block}
 /* narrow screens: the projects are a stack of sheets. Each sticks under the header (at the top once it has left) and
    the next one covers it; .stacked is set only while every sheet fits in that room (lib/zine) */
 @media (max-width:900px){
-  .pg{grid-template-rows:auto clamp(140px,calc(100svh - 470px),240px) auto}
+  .pg{grid-template-rows:auto clamp(120px,calc(100svh - 520px),240px) auto}
   .works .stage:has(.book.stacked){overflow:visible}
   .book.stacked{perspective:none}
   .book.stacked .sheet{display:contents}
