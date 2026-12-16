@@ -90,7 +90,9 @@
 html,body{margin:0}
 [hidden]{display:none!important}
 html{background:var(--paper)}
-body{background:var(--grain) 0 0/3px 3px,var(--paper);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* clip, not hidden: while html is held (the menu, the press sheet) a hidden body would become a scroller of its own and
+   everything sticky (the header, the stack of works) would scroll away with the page */
+body{background:var(--grain) 0 0/3px 3px,var(--paper);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .pg.end{--focus:var(--ink)}
@@ -497,8 +499,6 @@ footer .cols .c{grid-column:span 2;display:flex;align-items:flex-start;justify-c
 }
 @media (scripting:enabled) and (max-width:360px){.logo{padding:12px 8px 12px 10px;gap:7px}.top nav{padding:8px}}
 html.menu-open{overflow:hidden;scrollbar-gutter:stable}
-/* body has overflow-x:hidden: with html held it would become a scroller of its own and the sticky header would leave the screen */
-html.menu-open body{overflow-x:clip}
 html.menu-open .rolls{visibility:hidden}
 :root{--menu-strip:64px}
 .menu-sheet{position:fixed;left:var(--menu-l,0px);right:var(--menu-r,0px);bottom:0;top:var(--menu-top,72px);z-index:59;border-left:var(--line);border-right:var(--line);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--grain) 0 0/3px 3px,var(--paper)}

@@ -249,6 +249,32 @@ test.describe('language switch', () => {
       expect(detours, 'redirected or failed responses while switching').toEqual([]);
     });
   }
+
+  // the press locks the page (html overflow:hidden) while it covers it; the body must not become a scroller of its own
+  // then, or everything sticky (the header, the stack of works on phones) scrolls away with the page under the sheet
+  test('halfway down the page the header stays stuck through the whole switch', async ({ page, isMobile }) => {
+    await visit(page, 'uk');
+    await ready(page);
+    await page.evaluate(() => scrollTo(0, document.querySelector('#book')!.getBoundingClientRect().top + scrollY + 1500));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+    await showPrefs(page);
+    await page.evaluate(() => {
+      const w = window as unknown as { worstHeader: number; watching: boolean };
+      w.worstHeader = 0; w.watching = true;
+      const look = () => {
+        const header = document.querySelector('header.top')!;
+        // a desktop header slides away on purpose while scrolling down (.hide): that is not the header lost with the page
+        if (!header.classList.contains('hide')) w.worstHeader = Math.max(w.worstHeader, Math.abs(header.getBoundingClientRect().top));
+        if (w.watching) requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await press(langLink(page, 'en'), isMobile);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: NAV_TIMEOUT });
+    await expect(page.locator('zine-press')).toHaveAttribute('data-state', 'idle', { timeout: NAV_TIMEOUT });
+    const worst = await page.evaluate(() => { const w = window as unknown as { worstHeader: number; watching: boolean }; w.watching = false; return w.worstHeader; });
+    expect(worst, 'the header left the top of the screen during the switch').toBeLessThan(2);
+  });
 });
 
 test.describe('logo', () => {
