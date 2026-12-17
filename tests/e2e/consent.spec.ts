@@ -2,7 +2,10 @@
    and an event carries nothing personal. A build without analytics shows none of it (every other spec). */
 import type { Page } from '@playwright/test';
 import { test, expect, visit, waitForIdle, MESSAGES, LOCALES } from './support/fixtures';
-import { GA_TEST_KEY } from '@/constants';
+import { GA_TEST_KEY, STORAGE_KEYS } from '@/constants';
+import { textContrast } from './support/a11y-interaction.helpers';
+
+const AA_TEXT = 4.5;
 
 async function withAnalytics(page: Page) {
   const asked: string[] = [];
@@ -48,6 +51,27 @@ for (const locale of LOCALES) {
     expect(asked).toEqual([]);
     await page.getByRole('button', { name: t.cookies, exact: true }).click();
     await expect(slip).toBeVisible();
+  });
+}
+
+// at night «no» once kept its dark paper on hover while its text turned black: both answers stay readable in every state
+for (const theme of ['light', 'dark'] as const) {
+  test(`both answers are readable at rest and under the pointer (${theme} theme)`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await withAnalytics(page);
+    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [STORAGE_KEYS.theme, theme] as const);
+    await visit(page, 'uk', '/contact');
+    await waitForIdle(page);
+    const t = MESSAGES.uk.common;
+    const slip = page.getByRole('complementary', { name: t.consentTitle });
+    await expect(slip).toBeVisible();
+    for (const name of [t.consentYes, t.consentNo]) {
+      const button = slip.getByRole('button', { name, exact: true });
+      expect(await textContrast(button), `«${name}» at rest`).toBeGreaterThanOrEqual(AA_TEXT);
+      await button.hover();
+      await expect.poll(() => textContrast(button), { message: `«${name}» under the pointer` }).toBeGreaterThanOrEqual(AA_TEXT);
+      await page.mouse.move(0, 0);
+    }
   });
 }
 

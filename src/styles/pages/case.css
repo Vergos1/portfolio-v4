@@ -92,9 +92,10 @@
 .pg-case .did{list-style:none;margin:0;padding:0}
 .pg-case .did li{display:grid;grid-template-columns:repeat(12,1fr);border-bottom:var(--line);position:relative;overflow:hidden;isolation:isolate}
 .pg-case .did li::before{content:"";position:absolute;inset:0;background:var(--lime);transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.7,0,.2,1);z-index:-1}
-.pg-case .did li:hover::before{transform:scaleX(1)}
 .pg-case .did li{transition:color .25s .15s}
-.pg-case .did li:hover{color:var(--on-accent)}
+/* the lime sweep is for a pointer that hovers: a tap on a phone would leave it stuck. On the lime the inner seam is the
+   day's black ink (the row's outer edges keep the page's ink, as the «now» row of the experience) */
+@media (hover:hover){.pg-case .did li:hover::before{transform:scaleX(1)}.pg-case .did li:hover{color:var(--on-accent)}.pg-case .did li:hover > *{--line:2px solid var(--day-ink)}}
 .pg-case .did .n{grid-column:span 2;border-right:var(--line);display:grid;place-items:center;font-family:var(--display);font-size:clamp(40px,4.2vw,84px);line-height:1;padding:18px 0}
 .pg-case .did p{grid-column:span 10;margin:0;padding:clamp(18px,2vw,30px) 26px;font-size:clamp(18px,1.4vw,22px);line-height:1.5;max-width:70ch;align-self:center}
 @media (max-width:640px){.pg-case .did .n{grid-column:span 3}.pg-case .did p{grid-column:span 9;padding:16px}}

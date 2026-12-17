@@ -667,7 +667,7 @@ html.memes-off .loadcat{display:none}
 .consent .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .consent .btn{font-size:15px;padding:12px 8px;text-align:center;color:var(--on-accent)}
 .consent .btn.p{color:var(--ink)}
-.consent .btn.p:hover{color:var(--on-accent)}
+.consent .btn.p:hover{background:var(--lime);color:var(--on-accent)}
 @keyframes consent-in{from{translate:0 calc(100% + 40px)}to{translate:0 0}}
 @media (prefers-reduced-motion:reduce){.consent{animation:none}}
 .cookie-btn{display:none;font:inherit;color:inherit;background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer}

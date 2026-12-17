@@ -6,6 +6,7 @@ import { test, expect as baseExpect, LOCALES, MESSAGES, path, sel, visit, waitFo
 import { escapeRegExp } from './support/i18n';
 import { plural } from './support/brief-form.page';
 import { casesSel } from './support/works-cases.selectors';
+import { STORAGE_KEYS } from '@/constants';
 
 test.describe.configure({ timeout: 120_000 });
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -283,4 +284,34 @@ test('the works wall loads its first covers eagerly and the rest lazily', async 
     imgs.map(img => [(img as HTMLImageElement).loading, (img as HTMLImageElement).fetchPriority]));
   baseExpect(covers.slice(0, 2), 'the first two covers').toEqual([['eager', 'high'], ['eager', 'high']]);
   baseExpect(covers.slice(2).every(([loading]) => loading === 'lazy'), 'the covers below the first screen').toBe(true);
+});
+
+/* «What we did» rows: the lime sweep follows a hovering pointer. A tap on a phone used to leave it stuck, and at night
+   the seam on the lime kept the night's light ink. */
+test.describe('what we did, the lime sweep', () => {
+  const caseRoute = `/works/${PROJECTS[0].slug}`;
+  const sweep = (row: Locator) => row.evaluate(li => new DOMMatrix(getComputedStyle(li, '::before').transform).a);
+
+  test('a tap on a phone leaves no row lit', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'touch screens only');
+    await visit(page, 'uk', caseRoute);
+    await idle(page);
+    const row = page.locator('#cdid li').nth(1);
+    await row.scrollIntoViewIfNeeded();
+    await row.locator('p').tap();
+    await page.waitForTimeout(700); // the sweep runs .55s
+    baseExpect(await sweep(row), 'the lime sweep after a tap').toBe(0);
+  });
+
+  test('at night the seam on the lime is the day black', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a touch screen has no hover');
+    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [STORAGE_KEYS.theme, 'dark'] as const);
+    await visit(page, 'uk', caseRoute);
+    await idle(page);
+    const row = page.locator('#cdid li').nth(1);
+    await row.scrollIntoViewIfNeeded();
+    await row.hover();
+    await expect.poll(() => sweep(row), { message: 'the sweep under the pointer' }).toBe(1);
+    baseExpect(await row.locator('.n').evaluate(n => getComputedStyle(n).borderRightColor), 'the seam beside the number').toBe('rgb(0, 0, 0)');
+  });
 });
