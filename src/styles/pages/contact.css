@@ -30,7 +30,7 @@
 .pg-contact .faq summary .q{font-family:var(--mono);font-size:13px}
 .pg-contact .faq summary .pl{width:40px;height:40px;border:var(--line);border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:22px;transition:transform .35s cubic-bezier(.3,1.6,.5,1), background .2s}
 .pg-contact .faq details[open] summary .pl{transform:rotate(45deg);background:var(--orange);color:var(--on-accent)}
-.pg-contact .faq summary:hover .pl{background:var(--lime);color:var(--on-accent)}
+@media (hover:hover){.pg-contact .faq summary:hover .pl{background:var(--lime);color:var(--on-accent)}}
 .pg-contact .faq details[open] summary{background:var(--paper2)}
 .pg-contact .faq .a{padding:0 26px 24px calc(26px + 56px + 14px);background:var(--paper2)}
 .pg-contact .faq .a p{margin:0;font-family:var(--serif);font-size:18px;line-height:1.6;max-width:62ch}

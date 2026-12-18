@@ -4,7 +4,7 @@
 .p-cv .cvtop .k{display:block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--grey);margin-bottom:6px}
 .p-cv .cvtop .v{font-family:var(--text);font-weight:500;font-size:17px;line-height:1.4}
 .p-cv .cvtop .v a{text-decoration:none;border-bottom:2px solid var(--orange)}
-.p-cv .cvtop .v a:hover{background:var(--lime);color:var(--on-accent)}
+@media (hover:hover){.p-cv .cvtop .v a:hover{background:var(--lime);color:var(--on-accent)}}
 @media (max-width:700px){.p-cv .cvtop .v a{display:flex;align-items:center;width:fit-content;min-height:44px;border-bottom:0;text-decoration:underline 2px var(--orange);text-underline-offset:5px}.p-cv .cvtop .v .sep,.p-cv .cvtop .v br{display:none}}
 .p-cv .cvtop .on{display:inline-flex;align-items:center;gap:8px}
 .p-cv .cvtop .on::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--lime);border:2px solid var(--ink)}
@@ -36,7 +36,7 @@
 
 .p-cv .picks{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .p-cv .pick{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start;border:var(--line);background:var(--paper2);padding:10px;text-decoration:none;color:inherit;transition:transform .3s cubic-bezier(.3,1.4,.5,1), box-shadow .3s}
-.p-cv .pick:hover{transform:translate(-2px,-3px);box-shadow:6px 7px 0 var(--shade)}
+@media (hover:hover){.p-cv .pick:hover{transform:translate(-2px,-3px);box-shadow:6px 7px 0 var(--shade)}}
 .p-cv .pick img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border:1.5px solid var(--ink)}
 .p-cv .pick b{display:block;font-family:var(--display);font-size:19px;line-height:1.1}
 .p-cv .pick span{display:block;font-size:15px;line-height:1.4;margin-top:4px}

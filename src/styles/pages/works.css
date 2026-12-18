@@ -5,7 +5,7 @@
 .pg-works .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px 24px}
 .pg-works .filters button{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:.7em 1.05em;border:var(--line);background:var(--paper2);color:var(--ink);cursor:pointer;box-shadow:3px 4px 0 var(--shade);transition:transform .15s, box-shadow .15s, background .2s;rotate:var(--r,0deg)}
 .pg-works .filters button sup{font-size:.72em;margin-left:.45em;opacity:.7}
-.pg-works .filters button:hover{background:var(--lime);color:var(--on-accent);transform:translate(-2px,-2px);box-shadow:5px 6px 0 var(--shade)}
+@media (hover:hover){.pg-works .filters button:hover{background:var(--lime);color:var(--on-accent);transform:translate(-2px,-2px);box-shadow:5px 6px 0 var(--shade)}}
 .pg-works .filters button[aria-pressed="true"]{background:var(--ink);color:var(--paper2)}
 .pg-works .filters button[aria-pressed="true"] sup{opacity:1;color:var(--on-ink-accent)}
 @media (max-width:560px){.pg-works .wbar{grid-template-columns:1fr}.pg-works .wbar .cnt{flex-direction:row;align-items:baseline;gap:12px;border-right:0;border-bottom:var(--line)}.pg-works .filters{padding:14px 16px}}

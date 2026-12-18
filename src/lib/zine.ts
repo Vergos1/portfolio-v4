@@ -5,6 +5,7 @@ import { loadDraggable, loadDrawSVG } from './gsap.lazy';
 import { toast } from './cats';
 import { getLenis } from './lenis';
 import { inPlainView, onFirstScreen } from './env';
+import { onHover } from './hover';
 import { MEME, STEPS_PIN_MEDIA, STEPS_PIN_LENGTH } from '@/constants';
 
 export type ZineOptions = {
@@ -152,12 +153,12 @@ export function initZine(root: HTMLElement, opts: ZineOptions = {}): () => void 
 
     if (fine) $$('[data-cut]', root).forEach(el => {
       let busy = false;
-      on(el, 'mouseenter', () => {
+      off.push(onHover(el, () => {
         if (busy) return; busy = true;
         gsap.timeline({ onComplete: () => { busy = false; } })
           .to(el.querySelectorAll('.c'), { x: () => gsap.utils.random(-18, 18), y: () => gsap.utils.random(-22, 8), rotation: () => gsap.utils.random(-24, 24), duration: 0.26, ease: 'power2.out', stagger: { each: 0.01, from: 'random' } })
           .to(el.querySelectorAll('.c'), { x: 0, y: 0, rotation: (_i: number, tg: HTMLElement) => +(tg.dataset.r || 0), duration: 0.8, ease: 'elastic.out(1, .45)', stagger: { each: 0.01, from: 'random' } });
-      });
+      }));
     });
 
     const seen = (el: Element) => !!opts.late && inPlainView(el);
@@ -303,10 +304,9 @@ export function initZine(root: HTMLElement, opts: ZineOptions = {}): () => void 
       const tags = $$('.ptag', rack), base = tags.map((_, i) => [-3, 2, -1.5, 3, -2.5][i % 5]);
       tags.forEach((tg, i) => gsap.set(tg, { rotation: base[i] }));
       gsap.from(tags, { y: -220, rotation: () => gsap.utils.random(-30, 30), duration: 1.2, ease: 'elastic.out(1,.5)', stagger: 0.08, scrollTrigger: { trigger: rack, start: 'top 75%' } });
-      tags.forEach((tg, i) => {
-        on(tg, 'mouseenter', () => gsap.to(tg, { rotation: 0, scale: 1.03, duration: 0.4, ease: 'back.out(3)', overwrite: 'auto' }));
-        on(tg, 'mouseleave', () => gsap.to(tg, { rotation: base[i], scale: 1, duration: 1.2, ease: 'elastic.out(1.2,.35)', overwrite: 'auto' }));
-      });
+      tags.forEach((tg, i) => off.push(onHover(tg,
+        () => gsap.to(tg, { rotation: 0, scale: 1.03, duration: 0.4, ease: 'back.out(3)', overwrite: 'auto' }),
+        () => gsap.to(tg, { rotation: base[i], scale: 1, duration: 1.2, ease: 'elastic.out(1.2,.35)', overwrite: 'auto' }))));
       ScrollTrigger.create({ trigger: rack, start: 'top bottom', end: 'bottom top', onUpdate: s => {
         const v = gsap.utils.clamp(-12, 12, s.getVelocity() / 120);
         if (Math.abs(v) > 2) tags.forEach((tg, i) => gsap.to(tg, { rotation: base[i] + v * (i % 2 ? 1 : -1), duration: 0.2, overwrite: 'auto', onComplete: () => { gsap.to(tg, { rotation: base[i], duration: 1.1, ease: 'elastic.out(1,.3)' }); } }));

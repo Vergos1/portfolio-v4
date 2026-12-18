@@ -6,7 +6,7 @@
 .pg-privacy .doc nav.toc li{border-bottom:var(--line)}
 .pg-privacy .doc nav.toc a{display:grid;grid-template-columns:30px 1fr;gap:6px;padding:10px 4px;text-decoration:none;font-size:15px;line-height:1.35;transition:background .2s, padding .25s}
 .pg-privacy .doc nav.toc a span{font-family:var(--mono);font-size:12px;font-weight:700;padding-top:2px}
-.pg-privacy .doc nav.toc a:hover,.pg-privacy .doc nav.toc a.on{background:var(--lime);color:var(--on-accent);padding-left:10px}
+.pg-privacy .doc nav.toc a.on{background:var(--lime);color:var(--on-accent);padding-left:10px}@media (hover:hover){.pg-privacy .doc nav.toc a:hover{background:var(--lime);color:var(--on-accent);padding-left:10px}}
 .pg-privacy .doc .body{grid-column:span 9;padding:30px clamp(22px,4vw,64px) 56px}
 .pg-privacy .tldr{border:var(--line);background:var(--paper2);box-shadow:5px 6px 0 var(--shade);padding:22px 24px;margin:0 0 36px;max-width:72ch;position:relative}
 .pg-privacy .tldr b{display:inline-block;font-family:var(--mono);font-size:12px;text-transform:uppercase;background:var(--lime);color:var(--on-accent);border:var(--line);padding:3px 8px;margin-bottom:12px}

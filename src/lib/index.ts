@@ -2,6 +2,7 @@
    the motion library into every chunk that imports anything from here. Motion code imports '@/lib/gsap' and
    '@/lib/zine' directly and is rendered lazily (components/ui/motion-gate). */
 export * from './env';
+export * from './hover';
 export { loadGsap, loadDraggable, loadDrawSVG, loadMatter, type Matter } from './gsap.lazy';
 export * from './lenis';
 export * from './cats';
