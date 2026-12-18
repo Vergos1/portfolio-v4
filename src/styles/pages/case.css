@@ -188,12 +188,11 @@
 .pg-case .vw-bot .btn[hidden]{display:block;visibility:hidden}
 .pg-case .vw-x{font-size:16px;padding:11px 16px}
 @media (max-width:560px){.pg-case .vw-bot .btn,.pg-case .vw-x{font-size:15px;padding:12px 14px}.pg-case .vw-cap{font-size:11px}}
-/* the page under the viewer keeps its place: html.modal-open hides the scroll, so the body must not turn into a scroller
-   of its own (a sub-pixel taller body would grow a scrollbar), and the viewport's scrollbar is made up for by
+/* the page under the viewer keeps its place: html.modal-open hides the scroll (the body has no overflow of its own, so it
+   never becomes a scroller and the sticky header stays put), and the viewport's scrollbar is made up for by
    --scroll-gap, its width measured when the viewer opens. For as long as the page is held (modal-open), not only while
    the dialog is [open]: close() drops [open] a task before the hold is released, and the page would jump sideways */
 html.modal-open:has(.pg-case dialog.viewer){padding-right:var(--scroll-gap,0px)}
-html.modal-open:has(.pg-case dialog.viewer) body{overflow:hidden}
 
 .pg-case .pagehead h1.ctitle{font-size:min(clamp(44px,7vw,140px), calc((56vw - 70px) / (var(--len) * .9)))}
 @media (max-width:900px){.pg-case .pagehead h1.ctitle{font-size:min(15vw, calc((80vw - 60px) / (var(--len) * .9)))}}

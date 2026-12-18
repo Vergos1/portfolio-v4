@@ -90,9 +90,11 @@
 html,body{margin:0}
 [hidden]{display:none!important}
 html{background:var(--paper)}
-/* clip, not hidden: while html is held (the menu, the press sheet) a hidden body would become a scroller of its own and
-   everything sticky (the header, the stack of works) would scroll away with the page */
-body{background:var(--grain) 0 0/3px 3px,var(--paper);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+/* Nothing that holds a sticky element (the header, the phone stack of works, the privacy contents) clips its overflow:
+   on iPhones (WebKit) an overflow:clip ancestor moves a sticky element a frame late, so it shakes through the momentum
+   of a scroll, and a hidden body becomes a scroller of its own while html is held (the menu, the press sheet). The
+   blocks that animate in from the sides cut their own overflow instead (below .frame) */
+body{background:var(--grain) 0 0/3px 3px,var(--paper);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .pg.end{--focus:var(--ink)}
@@ -110,7 +112,8 @@ a{color:inherit}
 ::selection{background:var(--lime);color:var(--on-accent)}
 img{display:block;max-width:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.frame{max-width:2400px;margin:0 auto;border-left:var(--line);border-right:var(--line);background:var(--grain) 0 0/3px 3px,var(--paper);position:relative;z-index:1;overflow-x:clip}
+.frame{max-width:2400px;margin:0 auto;border-left:var(--line);border-right:var(--line);background:var(--grain) 0 0/3px 3px,var(--paper);position:relative;z-index:1}
+main > :not(.works,.doc,dialog),footer,.works > :not(.stage),.doc > :not(.toc){overflow-x:clip}
 @media (min-width:901px){body{padding-left:max(clamp(16px,1.4vw,32px), env(safe-area-inset-left, 0px));padding-right:max(clamp(16px,1.4vw,32px), env(safe-area-inset-right, 0px))}}
 .mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
 /* the browser scrolls a focused or #jumped-to element below the sticky header, never under it (WCAG 2.4.11):
